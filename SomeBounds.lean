@@ -1,11 +1,14 @@
 import SomeBounds.Analysis.BlockAverageKernel
 import SomeBounds.Analysis.CompactSelection
 import SomeBounds.Analysis.ConvexDuality
+import SomeBounds.Analysis.HolomorphicFunctionalCalculus
 import SomeBounds.Analysis.MeasurableFeatureMap
 import SomeBounds.Analysis.MeasurableProjection
 import SomeBounds.Analysis.RieszBounded
 import SomeBounds.Analysis.RieszFinite
 import SomeBounds.Analysis.Shapiro
+import SomeBounds.Causal.GFormula
+import SomeBounds.Causal.SNMM
 import SomeBounds.Chaining.DirksenMoments
 import SomeBounds.Chaining.FiniteDudley
 import SomeBounds.Chaining.GenericChaining.GrowthCondition
@@ -20,6 +23,8 @@ import SomeBounds.Concentration.BBMLocalBall
 import SomeBounds.Concentration.BLM616
 import SomeBounds.Concentration.BoundedVPlus
 import SomeBounds.Concentration.ChernoffLowerTail
+import SomeBounds.Concentration.ComplexBilinearNeumann
+import SomeBounds.Concentration.ComplexPhase
 import SomeBounds.Concentration.HilbertFourthMoment
 import SomeBounds.Concentration.Hoeffding
 import SomeBounds.Concentration.IndependentRowMoments
@@ -78,6 +83,8 @@ import SomeBounds.LimitTheorems.MartingaleSelfNormalized
 import SomeBounds.LimitTheorems.MultivariateCLT
 import SomeBounds.LimitTheorems.VectorBootstrapCLT
 import SomeBounds.Matrix.CausalAR
+import SomeBounds.Matrix.ComplexMatrixBernstein
+import SomeBounds.Matrix.HilbertOperatorBernstein
 import SomeBounds.Matrix.MatBernIntrinsic
 import SomeBounds.Matrix.MatrixBernsteinWrapper
 import SomeBounds.Matrix.MatrixDeviation
@@ -85,6 +92,10 @@ import SomeBounds.Matrix.QuadraticDecoupling
 import SomeBounds.Reader.ReaderMeasures
 import SomeBounds.Reader.ReaderPanels
 import SomeBounds.Reader.ReaderProbability
+import SomeBounds.Stochastic.ItoFormula
+import SomeBounds.Stochastic.ItoIntegral
+import SomeBounds.Stochastic.JumpProcess
+import SomeBounds.Stochastic.StoppedClockChaining
 import SomeBounds.Vendor.FoML.ToMathlib.GaussianIntegrationByParts
 import SomeBounds.Vendor.FoML.ToMathlib.GaussianPi
 import SomeBounds.Vendor.FoML.ToMathlib.LogSumExp

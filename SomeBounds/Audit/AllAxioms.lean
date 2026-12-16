@@ -57,6 +57,17 @@ import SomeBounds.Discrepancy.GramSchmidtWalk
 import SomeBounds.Concentration.BBMLocalBall
 import SomeBounds.Discrepancy.MendelsonPartialColoring
 import SomeBounds.EmpiricalProcess.DonskerEmpiricalProcess
+import SomeBounds.Analysis.HolomorphicFunctionalCalculus
+import SomeBounds.Causal.GFormula
+import SomeBounds.Stochastic.ItoIntegral
+import SomeBounds.Stochastic.ItoFormula
+import SomeBounds.Concentration.ComplexPhase
+import SomeBounds.Concentration.ComplexBilinearNeumann
+import SomeBounds.Matrix.ComplexMatrixBernstein
+import SomeBounds.Matrix.HilbertOperatorBernstein
+import SomeBounds.Stochastic.JumpProcess
+import SomeBounds.Stochastic.StoppedClockChaining
+import SomeBounds.Causal.SNMM
 
 -- Integral representation on L∞ subspaces and finite-exponent Lᵖ
 #print axioms RieszBounded.l1Representation
@@ -258,3 +269,144 @@ import SomeBounds.EmpiricalProcess.DonskerEmpiricalProcess
 #print axioms DonskerEmpiricalProcess.thirdMoment
 #print axioms DonskerEmpiricalProcess.uniformEntropyRule
 #print axioms DonskerEmpiricalProcess.symmetricHullRule
+
+#print axioms HolomorphicFunctionalCalculus.gelfand_hfc_univ
+#print axioms HolomorphicFunctionalCalculus.gelfand_hfc
+
+#print axioms RobinsSNMM.telescoping
+#print axioms RobinsSNMM.telescoping_increment
+#print axioms RobinsSNMM.sequential_mean
+#print axioms RobinsSNMM.parallel_trends
+#print axioms RobinsSNMM.score_identity
+#print axioms RobinsSNMM.orthogonal
+#print axioms RobinsSNMM.level_moment
+#print axioms RobinsSNMM.increment_moment
+#print axioms RobinsSNMM.factor_exchangeability
+#print axioms RobinsSNMM.weighted_mean
+#print axioms RobinsSNMM.weighted_moment
+#print axioms RobinsSNMM.linear_identification
+#print axioms RobinsSNMM.weighted_identification
+
+#print axioms RobinsGFormula.Study.Identifies.ipw
+#print axioms RobinsGFormula.Study.Identifies.unit_mean
+#print axioms RobinsGFormula.Study.Identifies.martingale
+#print axioms RobinsGFormula.Study.Identifies.g_formula
+#print axioms RobinsGFormula.Study.Identifies.ice
+#print axioms RobinsGFormula.Study.Identifies.bias_factual
+#print axioms RobinsGFormula.Study.Identifies.bellman
+#print axioms RobinsGFormula.Study.Identifies.double_robust
+#print axioms RobinsGFormula.Study.Coordinates.trajectory_law
+#print axioms RobinsGFormula.Study.Coordinates.trajectory_ipw
+
+#print axioms JumpProcess.Path.stieltjes
+#print axioms JumpProcess.Path.telescoping
+#print axioms JumpProcess.product
+#print axioms JumpProcess.exp_leaving
+#print axioms JumpProcess.JumpLaw.martingale
+#print axioms JumpProcess.JumpLaw.pqv
+#print axioms JumpProcess.JumpLaw.isometry
+#print axioms JumpProcess.JumpLaw.dynkin_martingale
+#print axioms JumpProcess.JumpLaw.weighted_isometry
+#print axioms JumpProcess.ExitLaw.doleans
+#print axioms JumpProcess.CAR.marginal_riesz
+#print axioms JumpProcess.dr_error
+#print axioms JumpProcess.ExitLaw.orthogonality
+#print axioms JumpProcess.JumpLaw.bellman_drift
+#print axioms JumpProcess.JumpLaw.inverse
+#print axioms JumpProcess.variance_domination
+#print axioms JumpProcess.marginalized_orthogonality
+
+#print axioms ItoIntegral.natural
+#print axioms ItoIntegral.exists_natural
+#print axioms ItoIntegral.elem_exact
+#print axioms ItoIntegral.elemVec_exact
+#print axioms ItoIntegral.pred_of_bounded_left
+#print axioms ItoIntegral.pred_atRisk_borel
+#print axioms ItoIntegral.ito_isometry
+#print axioms ItoIntegral.ito_martingale
+#print axioms ItoIntegral.vec_isometry
+#print axioms ItoIntegral.vec_martingale
+#print axioms ItoIntegral.ito_doleans
+#print axioms ItoIntegral.vec_doleans
+#print axioms ItoIntegral.ito_mgf
+#print axioms ItoIntegral.vec_mgf
+#print axioms ItoIntegral.doleans_supermartingale
+#print axioms ItoIntegral.stopped_eq
+#print axioms ItoIntegral.stopped_mgf
+#print axioms ItoIntegral.hit_stopping
+#print axioms ItoIntegral.hit_mgf
+
+#print axioms ComplexPhase.integral_cardioidZ
+#print axioms ComplexPhase.integral_cardioidZ_pow
+#print axioms ComplexPhase.phaseCol_real_coupling
+#print axioms ComplexPhase.phaseCol_marginal
+#print axioms ComplexPhase.integral_phaseCol
+#print axioms ComplexPhase.integral_phaseCol_pow
+#print axioms ComplexPhase.integral_W
+#print axioms ComplexPhase.variance_W
+#print axioms ComplexPhase.integral_W_sq
+#print axioms ComplexPhase.integral_pairCol_sq
+#print axioms ComplexPhase.modulus_optimal
+#print axioms ComplexPhase.essSup_modulus_ge_two
+#print axioms ComplexPhase.cardioid_attains
+
+#print axioms ComplexMatrixBernstein.real_rectangular
+#print axioms ComplexMatrixBernstein.real_rectangular_sharp
+#print axioms ComplexMatrixBernstein.complex_rectangular
+#print axioms ComplexMatrixBernstein.phase_weighted
+#print axioms ComplexMatrixBernstein.phase_weighted_real
+#print axioms ComplexMatrixBernstein.M₀_comp_Q
+#print axioms ComplexMatrixBernstein.Q_comp_M₀
+#print axioms ComplexMatrixBernstein.norm_M₀_le
+#print axioms ComplexMatrixBernstein.norm_Q_le
+#print axioms ComplexMatrixBernstein.whitening_condition
+
+-- SomeBounds.Concentration.ComplexBilinearNeumann
+#print axioms ComplexBilinearNeumann.bilin_transpose
+#print axioms ComplexBilinearNeumann.zero_self_coupling
+#print axioms ComplexBilinearNeumann.all_orders_cancellation
+#print axioms ComplexBilinearNeumann.cancellation_ae
+#print axioms ComplexBilinearNeumann.neumann_eq_bilin
+#print axioms ComplexBilinearNeumann.rank_spanning_tree
+#print axioms ComplexBilinearNeumann.rank_neumann_ae
+#print axioms ComplexBilinearNeumann.rank_truncated
+
+-- SomeBounds.Stochastic.StoppedClockChaining
+#print axioms StoppedClockChaining.chain
+#print axioms StoppedClockChaining.clock_bound
+#print axioms StoppedClockChaining.empirical_bound
+#print axioms StoppedClockChaining.part1
+#print axioms StoppedClockChaining.part2
+#print axioms StoppedClockChaining.stopped_bound
+#print axioms StoppedClockChaining.part3_joint
+#print axioms StoppedClockChaining.part3
+
+-- SomeBounds.Stochastic.ItoFormula
+#print axioms ItoFormula.brownian_variation
+#print axioms ItoFormula.integral_variation
+#print axioms ItoFormula.ito_formula
+#print axioms ItoFormula.ito_formula_one
+#print axioms ItoFormula.dynkin_martingale
+#print axioms ItoFormula.weighted_ito
+#print axioms ItoFormula.bellman_diffusion
+#print axioms ItoFormula.bellman_mean
+#print axioms ItoFormula.ou_ito
+#print axioms ItoFormula.ou_sde
+#print axioms ItoFormula.ou_transition
+#print axioms ItoFormula.ou_stationary
+#print axioms ItoFormula.jump_ito
+#print axioms ItoFormula.jump_diffusion_dynkin
+#print axioms ItoFormula.compensated_dynkin
+
+-- SomeBounds.Matrix.HilbertOperatorBernstein
+#print axioms HilbertOperatorBernstein.exp_le_two_psi
+#print axioms HilbertOperatorBernstein.upperTail_intrinsic
+#print axioms HilbertOperatorBernstein.norm_intrinsic
+#print axioms HilbertOperatorBernstein.norm_eq_iSup_compression
+#print axioms HilbertOperatorBernstein.operator_bernstein
+#print axioms HilbertOperatorBernstein.operator_quantile
+#print axioms HilbertOperatorBernstein.hilbert_bernstein
+#print axioms HilbertOperatorBernstein.hilbert_bennett
+#print axioms HilbertOperatorBernstein.scalar_bernstein
+#print axioms HilbertOperatorBernstein.scalar_bennett
+#print axioms HilbertOperatorBernstein.fischerSteinwart68
