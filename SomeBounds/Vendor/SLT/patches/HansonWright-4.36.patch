@@ -1,0 +1,138 @@
+--- a/SLT/HansonWright.lean
++++ b/SLT/HansonWright.lean
+@@ -2,6 +2,8 @@
+ Copyright (c) 2026 Yuanhe Zhang. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Yuanhe Zhang, Jason D. Lee, Fanghui Liu
++Ported from YuanheZ/lean-stat-learning-theory (commit d0f506f0a695018265dccb33bcb05e2f5ca1c876)
++with minimal Lean v4.36.0 / Mathlib fc4f59e5 compatibility edits.
+ -/
+ import SLT.SubGaussian
+ import Mathlib.Analysis.CStarAlgebra.Matrix
+@@ -64,7 +66,7 @@
+   have hmap : (stdGaussian E).map L =
+       gaussianReal ((stdGaussian E)[L]) Var[L; stdGaussian E].toNNReal :=
+     IsGaussian.map_eq_gaussianReal L
+-  have hmgf := mgf_gaussianReal hmap t
++  have hmgf := mgf_gaussianReal ⟨L.measurable.aemeasurable, hmap⟩ t
+   have hmean : (stdGaussian E)[L] = 0 := integral_strongDual_stdGaussian L
+   have hvar : (Var[L; stdGaussian E].toNNReal : ℝ) = ‖v‖ ^ 2 := by
+     rw [variance_dual_stdGaussian L]
+@@ -159,7 +161,7 @@
+     (hX_meas : ∀ i, AEMeasurable (X i) μ) :
+     AEMeasurable (randomVector X) μ := by
+   exact (MeasurableEquiv.toLp 2 (Fin n → ℝ)).measurable.comp_aemeasurable
+-    (aemeasurable_pi_lambda _ hX_meas)
++    (AEMeasurable.of_eval hX_meas)
+ 
+ omit [MeasurableSpace Ω] in
+ lemma measure_map_prod_map_of_aemeasurable {α β γ δ : Type*}
+@@ -239,7 +241,7 @@
+ lemma measurable_subtypeMask {n : ℕ} (s : Finset (Fin n)) :
+     Measurable (subtypeMask (n := n) s) := by
+   exact (MeasurableEquiv.toLp 2 (Fin n → ℝ)).measurable.comp
+-    (measurable_pi_lambda _ fun i => by
++    (Measurable.of_eval fun i => by
+       by_cases hi : i ∈ s
+       · simpa [hi] using
+           (measurable_pi_apply (⟨i, hi⟩ : s) : Measurable fun x : s → ℝ => x ⟨i, hi⟩)
+@@ -260,7 +262,7 @@
+     AEMeasurable (fun ω => coordinateMask s (randomVector X ω)) μ := by
+   rw [← subtypeMask_subtype_randomVector s X]
+   exact (measurable_subtypeMask s).aemeasurable.comp_aemeasurable
+-    (aemeasurable_pi_lambda _ fun i => hX_meas i)
++    (AEMeasurable.of_eval fun i => hX_meas i)
+ 
+ lemma coordinateMask_indepFun_compl {μ : Measure Ω} {n : ℕ} {X : Fin n → Ω → ℝ}
+     (h_indep : iIndepFun X μ) (hX_meas : ∀ i, AEMeasurable (X i) μ)
+@@ -820,7 +822,8 @@
+                 simp [hω]
+           _ = 1 := by simp
+       rw [hmgf, hR0]
+-      exact one_le_exp (by positivity)
++      change 1 ≤ exp ((0 : ℝ)^2 * t^2 / 2)
++      simp
+     · have hR_pos : 0 < R := lt_of_le_of_ne hR (Ne.symm hR0)
+       let chord : Ω → ℝ := fun ω =>
+         ((R - Y ω) / (2 * R)) * exp (t * (-R)) +
+@@ -1532,7 +1535,7 @@
+             (μ := fun _ => gaussianReal 0 1))
+     _ ≤ ∏ i : Fin (Module.finrank ℝ E),
+           exp (2 * exp 1 * ((θ * lam i) * 1 * exp 1)) := by
+-          apply Finset.prod_le_prod
++          apply Finset.prod_le_prod₀
+           · intro i _
+             exact integral_nonneg_of_ae (ae_of_all _ fun x => exp_nonneg _)
+           · intro i _
+@@ -2384,10 +2387,10 @@
+   have hg : AEStronglyMeasurable g (μ.map φ) := by
+     dsimp [g]
+     fun_prop
+-  haveI : IsProbabilityMeasure (μ.map X) :=
+-    MeasureTheory.Measure.isProbabilityMeasure_map hX.aemeasurable
+-  haveI : IsProbabilityMeasure (μ.map Y) :=
+-    MeasureTheory.Measure.isProbabilityMeasure_map hY.aemeasurable
++  have : IsProbabilityMeasure (μ.map X) :=
++    (Measure.isProbabilityMeasure_map_iff hX.aemeasurable).mpr inferInstance
++  have : IsProbabilityMeasure (μ.map Y) :=
++    (Measure.isProbabilityMeasure_map_iff hY.aemeasurable).mpr inferInstance
+   have hprod_int :
+       Integrable g ((μ.map Y).prod (μ.map X)) :=
+     integrable_exp_mul_snd_fst_prod_of_hasSubgaussianMGF_of_le
+@@ -2419,10 +2422,10 @@
+   have hg : AEStronglyMeasurable g (μ.map φ) := by
+     dsimp [g]
+     fun_prop
+-  haveI : IsProbabilityMeasure (μ.map X) :=
+-    MeasureTheory.Measure.isProbabilityMeasure_map hX.aemeasurable
+-  haveI : IsProbabilityMeasure (μ.map Y) :=
+-    MeasureTheory.Measure.isProbabilityMeasure_map hY.aemeasurable
++  have : IsProbabilityMeasure (μ.map X) :=
++    (Measure.isProbabilityMeasure_map_iff hX.aemeasurable).mpr inferInstance
++  have : IsProbabilityMeasure (μ.map Y) :=
++    (Measure.isProbabilityMeasure_map_iff hY.aemeasurable).mpr inferInstance
+   have hmap_eq :
+       μ.map φ = (μ.map Y).prod (μ.map X) := by
+     simpa [φ] using (h_indep.symm.map_prod_eq_prod_map_map hY.aemeasurable hX.aemeasurable)
+@@ -2870,7 +2873,7 @@
+                   by_cases hij : i = j
+                   · subst j
+                     simp
+-                  · rw [if_neg hij, if_neg hij]
++                  · rw [ite_eq_right hij, ite_eq_right hij]
+                     ring
+             _ = A i i * x i ^ 2 +
+                     ∑ j, (if i = j then 0 else A i j) * x i * x j := by
+@@ -3742,6 +3745,7 @@
+   exact integral_exp_inner_toEuclideanCLM_randomVector_prod_le (cutMatrix A s)
+     h_indep hX_subG hsmall
+ 
++set_option maxHeartbeats 1000000 in
+ lemma integrable_exp_quadraticForm_offDiagonal {μ : Measure Ω}
+     [IsProbabilityMeasure μ] {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+     {X : Fin n → Ω → ℝ} {K l : ℝ}
+@@ -3778,9 +3782,12 @@
+           ring
+       _ < 1 := hsmall
+   have hR_int : Integrable R μ := by
+-    dsimp [R]
+-    refine (integrable_finsetSum P fun s hs => ?_).const_mul _
+-    exact integrable_exp_quadraticForm_cutMatrix A s h_indep hX_subG (hsmall_cut s hs)
++    have hs : Integrable (fun ω => ∑ s ∈ P,
++        exp (4 * l * quadraticForm (cutMatrix A s) (fun i => X i ω))) μ :=
++      integrable_finsetSum (f := fun s ω =>
++        exp (4 * l * quadraticForm (cutMatrix A s) (fun i => X i ω))) P
++        (fun s hs => integrable_exp_quadraticForm_cutMatrix A s h_indep hX_subG (hsmall_cut s hs))
++    exact hs.const_mul (P.card : ℝ)⁻¹
+   have hleft_aesm :
+       AEStronglyMeasurable
+         (fun ω => exp (l * quadraticForm (offDiagonalMatrix A) (fun i => X i ω))) μ := by
+@@ -4329,7 +4336,7 @@
+   have h_subset :
+       {ω | t ≤ |Y ω|} ⊆ {ω | t ≤ Y ω} ∪ {ω | t ≤ -Y ω} := by
+     intro ω hω
+-    simp only [Set.mem_setOf_eq, Set.mem_union] at hω ⊢
++    simp only [Set.mem_ofPred_eq, Set.mem_union] at hω ⊢
+     rcases le_or_gt 0 (Y ω) with hY | hY
+     · left
+       simpa [abs_of_nonneg hY] using hω

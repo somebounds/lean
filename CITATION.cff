@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use SomeBounds in your research or formalization, please cite it as below."
+title: "SomeBounds: Probability Inequalities and Statistical Inference in Lean 4"
+type: software
+authors:
+  - family-names: "Hirshberg"
+    given-names: "David A."
+    affiliation: "Emory University"
+repository-code: "https://github.com/somebounds/lean"
+url: "https://somebounds.github.io"
+license: Apache-2.0
+version: "0.1.0"
+date-released: "2026-12-16"
