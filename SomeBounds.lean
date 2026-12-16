@@ -29,6 +29,7 @@ import SomeBounds.Concentration.HilbertFourthMoment
 import SomeBounds.Concentration.Hoeffding
 import SomeBounds.Concentration.IndependentRowMoments
 import SomeBounds.Concentration.LevyMaximal
+import SomeBounds.Concentration.MartingaleConcentration
 import SomeBounds.Concentration.MaximalEfronStein
 import SomeBounds.Concentration.PositiveReplacement
 import SomeBounds.Concentration.ReplacementPair
@@ -67,6 +68,9 @@ import SomeBounds.Inference.InferencePoisson
 import SomeBounds.Inference.InferenceSlutsky
 import SomeBounds.Inference.InferenceTruncation
 import SomeBounds.Inference.InferenceVariance
+import SomeBounds.Interfaces.Bernstein
+import SomeBounds.Interfaces.Covering
+import SomeBounds.Interfaces.SubGaussian
 import SomeBounds.LimitTheorems.DesignCLT
 import SomeBounds.LimitTheorems.IndependentArrayCLT
 import SomeBounds.LimitTheorems.LevyProkhorovBL
@@ -88,6 +92,7 @@ import SomeBounds.Matrix.HilbertOperatorBernstein
 import SomeBounds.Matrix.MatBernIntrinsic
 import SomeBounds.Matrix.MatrixBernsteinWrapper
 import SomeBounds.Matrix.MatrixDeviation
+import SomeBounds.Matrix.MatrixFreedman
 import SomeBounds.Matrix.QuadraticDecoupling
 import SomeBounds.Reader.ReaderMeasures
 import SomeBounds.Reader.ReaderPanels

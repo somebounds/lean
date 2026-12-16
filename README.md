@@ -4,14 +4,16 @@ Some probability inequalities and statistical inference theorems in Lean 4.
 
 - **Author:** David A. Hirshberg (Emory University)
 - **Toolchain:** Lean `4.36.0` · Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`
-- **Verification:** `warningAsError = true`, `0 sorry`, `0` custom axioms (`SomeBounds.Audit.AllAxioms` audits 297 headline declarations, all depending strictly on `[propext, Classical.choice, Quot.sound]`).
+- **Verification:** `warningAsError = true`, `0 sorry`, `0` custom axioms (`SomeBounds.Audit.AllAxioms` audits 366 headline declarations, all depending strictly on `[propext, Classical.choice, Quot.sound]`).
 - **License & Third-Party Notices:** Apache 2.0 ([LICENSE](LICENSE), [PROVENANCE.md](PROVENANCE.md)).
 
 ## Highlights
 
+- **Unified interfaces (`SomeBounds.Interfaces`):** single-import canonical facades and bidirectional equivalence bridges across the library for sub-Gaussian variables/processes/rows (`SomeBounds.Interfaces.SubGaussian`), covering numbers, packings, and nets (`SomeBounds.Interfaces.Covering`), and scalar/Hilbert/matrix/operator/martingale Bernstein, Bennett, Freedman, and Azuma inequalities (`SomeBounds.Interfaces.Bernstein`).
+- **Martingale concentration & anytime-valid bounds (`SomeBounds.Concentration.MartingaleConcentration`, `SomeBounds.Matrix.MatrixFreedman`):** discrete-time Doob $L^2$ maximal inequality (scalar and general Hilbert space), finite- and infinite-horizon Ville inequality, maximal Azuma–Hoeffding, Freedman's martingale Bernstein and Bennett inequalities, Robbins normal-mixture and stitched anytime-valid confidence sequences, and Tropp's (2011, 2015) Matrix Freedman and Matrix Azuma (Hermitian, rectangular via Jordan–Wielandt dilation, and intrinsic-dimension).
+- **Random matrices, operators & decoupling (`SomeBounds.Matrix`):** separable-Hilbert intrinsic-dimension operator Bernstein (Minsker 2017 / Tropp 2015), RKHS whitened covariance concentration (Fischer–Steinwart 2020 Lemma 6.8), scalar & Hilbert Bernstein/Bennett, complex non-Hermitian intrinsic matrix Bernstein & saddle-point whitening conditioning, Liaw–Mehrabian–Plan–Vershynin (2017) matrix deviation inequality, quadratic chaos decoupling (Vershynin Thm 6.1.1 + Ledoux–Talagrand Lemmas 6.3 & 4.6 + Gaussian chaos lower tail), intrinsic-dimension matrix Bernstein, and stationary causal $\mathrm{AR}(d)$ spectral/precision/Markov properties.
 - **Generic chaining & majorizing measures (`SomeBounds.Chaining`):** Talagrand's majorizing measures theorem ($\gamma_2(T) \lesssim w(T)$), generic chaining upper bounds (Vershynin Thm 8.5.5 / Cor 8.6.3), finite sign-cube sub-Gaussian Dudley & Pollard (7.10), and Dirksen (2015) Lemmas A.1, A.4, A.5 tail-to-$L_p$ and decoupled chaining moment bounds.
 - **Gaussian analysis & Stein's method (`SomeBounds.Gaussian`):** locally-Lipschitz $W^{1,2}(\gamma_N)$ density, first-order Gaussian IBP, Bellec–Zhang second-order Stein identity, Stampacchia's lemma, Ross's $W_1$ normal approximation bound, Pinsker & exact Gaussian KL, Dual Sudakov minoration (Ledoux–Talagrand eq. 3.15), Gaussian comparison, Chevet, and Gram concentration.
-- **Random matrices, operators & decoupling (`SomeBounds.Matrix`):** separable-Hilbert intrinsic-dimension operator Bernstein (Minsker 2017 / Tropp 2015), RKHS whitened covariance concentration (Fischer–Steinwart 2020 Lemma 6.8), scalar & Hilbert Bernstein/Bennett, complex non-Hermitian intrinsic matrix Bernstein & saddle-point whitening conditioning, Liaw–Mehrabian–Plan–Vershynin (2017) matrix deviation inequality, quadratic chaos decoupling (Vershynin Thm 6.1.1 + Ledoux–Talagrand Lemmas 6.3 & 4.6 + Gaussian chaos lower tail), intrinsic-dimension matrix Bernstein, and stationary causal $\mathrm{AR}(d)$ spectral/precision/Markov properties.
 - **Stochastic calculus & continuous-time martingales (`SomeBounds.Stochastic`):** $L^2$ Itô stochastic integral against Mathlib's Brownian motion (scalar and vector isometry, Martingale/Supermartingale laws, Doléans-Dade bounded-clock MGF, continuous hitting-time localization), $C^{1,2}$ multidimensional Itô's formula, Ornstein–Uhlenbeck SDE & Gaussian transition/stationary laws, pure-jump & jump-diffusion Dynkin formulas with predictable compensators and continuous-time CAR, and stopped-clock chaining maximal inequalities.
 - **Longitudinal causal identification (`SomeBounds.Causal`):** Robins g-formula via Markov kernels (`Kernel.compProd`), IPW martingale, Bang–Robins iterated conditional expectations, doubly robust telescoping, and Robins structural nested mean models (blip telescoping, sequential exchangeability, parallel-trends orthogonal G-estimation, and weighted factor identification).
 - **Discrepancy & combinatorial rounding (`SomeBounds.Discrepancy`):** Gram–Schmidt walk sub-Gaussian coloring (Bansal–Dadush–Garg–Lovett Thm 1.4 / Harshaw–Sävje–Spielman–Zhang 1-sub-Gaussianity), Mendelson (2011) Thm 3.5 partial coloring, and Lovász–Spencer–Vesztergombi hereditary-discrepancy integer rounding.
@@ -28,22 +30,28 @@ Add `SomeBounds` to your `lakefile.toml`:
 [[require]]
 name = "SomeBounds"
 git = "https://github.com/somebounds/lean.git"
-rev = "v0.1.1"
+rev = "v0.2.0"
 ```
 
-Then import any module directly, e.g.:
+Then import a unified facade or any specific module directly, e.g.:
 
 ```lean
-import SomeBounds.Chaining.GenericChaining.Main
-import SomeBounds.Matrix.HilbertOperatorBernstein
-import SomeBounds.Stochastic.ItoFormula
+import SomeBounds.Interfaces.Bernstein
+import SomeBounds.Interfaces.SubGaussian
+import SomeBounds.Interfaces.Covering
 ```
 
 ## Module index
 
-146 modules organized into 14 groups:
+151 modules organized into 15 groups:
 
-### `SomeBounds.Concentration` (15)
+### `SomeBounds.Interfaces` (3)
+
+- [`SomeBounds.Interfaces.Bernstein`](SomeBounds/Interfaces/Bernstein.lean)
+- [`SomeBounds.Interfaces.Covering`](SomeBounds/Interfaces/Covering.lean)
+- [`SomeBounds.Interfaces.SubGaussian`](SomeBounds/Interfaces/SubGaussian.lean)
+
+### `SomeBounds.Concentration` (16)
 
 - [`SomeBounds.Concentration.BBMLocalBall`](SomeBounds/Concentration/BBMLocalBall.lean)
 - [`SomeBounds.Concentration.BLM616`](SomeBounds/Concentration/BLM616.lean)
@@ -55,6 +63,7 @@ import SomeBounds.Stochastic.ItoFormula
 - [`SomeBounds.Concentration.Hoeffding`](SomeBounds/Concentration/Hoeffding.lean)
 - [`SomeBounds.Concentration.IndependentRowMoments`](SomeBounds/Concentration/IndependentRowMoments.lean)
 - [`SomeBounds.Concentration.LevyMaximal`](SomeBounds/Concentration/LevyMaximal.lean)
+- [`SomeBounds.Concentration.MartingaleConcentration`](SomeBounds/Concentration/MartingaleConcentration.lean)
 - [`SomeBounds.Concentration.MaximalEfronStein`](SomeBounds/Concentration/MaximalEfronStein.lean)
 - [`SomeBounds.Concentration.PositiveReplacement`](SomeBounds/Concentration/PositiveReplacement.lean)
 - [`SomeBounds.Concentration.ReplacementPair`](SomeBounds/Concentration/ReplacementPair.lean)
@@ -97,7 +106,7 @@ import SomeBounds.Stochastic.ItoFormula
 - [`SomeBounds.Gaussian.GaussianStein.SteinFactors`](SomeBounds/Gaussian/GaussianStein/SteinFactors.lean)
 - [`SomeBounds.Gaussian.GaussianStein.SteinW1`](SomeBounds/Gaussian/GaussianStein/SteinW1.lean)
 
-### `SomeBounds.Matrix` (7)
+### `SomeBounds.Matrix` (8)
 
 - [`SomeBounds.Matrix.CausalAR`](SomeBounds/Matrix/CausalAR.lean)
 - [`SomeBounds.Matrix.ComplexMatrixBernstein`](SomeBounds/Matrix/ComplexMatrixBernstein.lean)
@@ -105,6 +114,7 @@ import SomeBounds.Stochastic.ItoFormula
 - [`SomeBounds.Matrix.MatBernIntrinsic`](SomeBounds/Matrix/MatBernIntrinsic.lean)
 - [`SomeBounds.Matrix.MatrixBernsteinWrapper`](SomeBounds/Matrix/MatrixBernsteinWrapper.lean)
 - [`SomeBounds.Matrix.MatrixDeviation`](SomeBounds/Matrix/MatrixDeviation.lean)
+- [`SomeBounds.Matrix.MatrixFreedman`](SomeBounds/Matrix/MatrixFreedman.lean)
 - [`SomeBounds.Matrix.QuadraticDecoupling`](SomeBounds/Matrix/QuadraticDecoupling.lean)
 
 ### `SomeBounds.Discrepancy` (3)
