@@ -1,11 +1,5 @@
 import SomeBounds
 import SomeBounds.Audit.AllAxioms
-import SomeBounds.Gaussian.GaussianComparisonAudit
-import SomeBounds.Vendor.SLT.GaussianLSIAudit
-import SomeBounds.Gaussian.GaussianChevetGramAudit
-import SomeBounds.Decoupling.Examples.DualFamilySmoke
-import SomeBounds.Decoupling.Examples.ConsumerTests
-import SomeBounds.Analysis.ConvexDualityAudit
 open Lean Elab Command
 set_option maxHeartbeats 0
 set_option pp.universes false

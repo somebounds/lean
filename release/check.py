@@ -66,7 +66,7 @@ def verify(checkout, dest, sha):
         run(consumer,"lake","exe","cache","get")
         targets = ["+"+name for names in modules.values() for name in names]
         run(consumer,"lake","build",*targets)
-        for test in ("Forward","Example","Index"):
+        for test in ("Forward","Example","ConsumerTests","Index"):
             run(consumer,"lake","env","lean",HERE/(test+".lean"))
         audit = consumer/"axioms.log"
         run(consumer,"lake","env","lean",sb/"SomeBounds/Audit/AllAxioms.lean",save=audit)
@@ -82,7 +82,7 @@ def verify(checkout, dest, sha):
             shutil.rmtree(build)
         unpack(target,checksum,packages,info,packages)
         run(consumer,"lake","build","--no-build",*targets)
-        for test in ("Example","Forward"):
+        for test in ("Example","Forward","ConsumerTests"):
             run(consumer,"lake","env","lean",HERE/(test+".lean"))
         (dest/"SHA256SUMS").write_text(checksum+"  "+target.name+"\n")
         print("Verified",target.name,checksum,count,observed)

@@ -1,10 +1,10 @@
 {
   "checks": {
-    "entries": 9254,
-    "theorems": 6485,
-    "api": "5e69d57881a1a48b49acbda9ac5b02f83d16089983e7ee30ed7062a809b75ee1",
-    "audits": 700,
-    "axioms": "4b86c4456dc8925da4fa3ac56e9ac5b7476375911ef787f76dcba3c20a1417f4"
+    "entries": 9246,
+    "theorems": 6478,
+    "api": "9fef67bae47d23cf9f22ceedc7606a31704329db44f86825ca4ac35c919bef7b",
+    "audits": 732,
+    "axioms": "32c12cabd86e3ec532c017b2f321979c2d51f7187afe7f5d256476012cb2a5de"
   },
   "modules": {
     "AutoResCompat": [
@@ -63,7 +63,6 @@
       "SomeBounds.Analysis.BlockAverageKernel",
       "SomeBounds.Analysis.CompactSelection",
       "SomeBounds.Analysis.ConvexDuality",
-      "SomeBounds.Analysis.ConvexDualityAudit",
       "SomeBounds.Analysis.HolomorphicFunctionalCalculus",
       "SomeBounds.Analysis.MeasurableFeatureMap",
       "SomeBounds.Analysis.MeasurableProjection",
@@ -160,8 +159,6 @@
       "SomeBounds.Decoupling.DeltaEnergy",
       "SomeBounds.Decoupling.Draws",
       "SomeBounds.Decoupling.EndlessPaths",
-      "SomeBounds.Decoupling.Examples.ConsumerTests",
-      "SomeBounds.Decoupling.Examples.DualFamilySmoke",
       "SomeBounds.Decoupling.ExpectedCharge",
       "SomeBounds.Decoupling.ExpectedEnergy",
       "SomeBounds.Decoupling.ExpectedMaximum",
@@ -607,9 +604,7 @@
       "SomeBounds.Gaussian.GaussianAdapters",
       "SomeBounds.Gaussian.GaussianCDF",
       "SomeBounds.Gaussian.GaussianChevet",
-      "SomeBounds.Gaussian.GaussianChevetGramAudit",
       "SomeBounds.Gaussian.GaussianComparison",
-      "SomeBounds.Gaussian.GaussianComparisonAudit",
       "SomeBounds.Gaussian.GaussianGramConc",
       "SomeBounds.Gaussian.GaussianStein.FirstOrderIBP",
       "SomeBounds.Gaussian.GaussianStein.GaussianKLPinsker",
@@ -689,7 +684,6 @@
       "SomeBounds.Vendor.SLT.GaussianLSI.SubAddEnt.Subadditivity",
       "SomeBounds.Vendor.SLT.GaussianLSI.TensorizedGLSI",
       "SomeBounds.Vendor.SLT.GaussianLSI.TwoPoint",
-      "SomeBounds.Vendor.SLT.GaussianLSIAudit",
       "SomeBounds.Vendor.SLT.GaussianLipConcen",
       "SomeBounds.Vendor.SLT.GaussianMeasure",
       "SomeBounds.Vendor.SLT.GaussianPoincare.EfronSteinApp",

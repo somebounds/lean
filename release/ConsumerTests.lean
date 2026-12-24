@@ -249,3 +249,11 @@ theorem idio_without_replacement_mgf {Ω ι : Type*} [Fintype ι] [Nonempty ι]
 end IdioApplicable
 
 end SomeBounds.Decoupling.Examples
+
+#print axioms SomeBounds.Decoupling.Examples.coupled_phase_offdiag_hilbert_2q_decouple
+#print axioms SomeBounds.Decoupling.Examples.eiv_offdiag_quadratic_chaos_max
+#print axioms SomeBounds.Decoupling.Examples.idio_levy_maximal_tail
+#print axioms SomeBounds.Decoupling.Examples.idio_without_replacement_mgf
+#print axioms SomeBounds.Decoupling.Examples.own_observation_canonical_ratio
+#print axioms SomeBounds.Decoupling.Examples.own_observation_lemma_G3
+#print axioms SomeBounds.Decoupling.Examples.own_observation_lemma_G3_iid

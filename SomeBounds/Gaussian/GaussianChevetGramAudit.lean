@@ -1,8 +1,0 @@
-import SomeBounds.Gaussian.GaussianChevet
-import SomeBounds.Gaussian.GaussianGramConc
-
-#check @GaussianChevet.expected_opNorm_le
-#print axioms GaussianChevet.expected_opNorm_le
-
-#check @GaussianGramConc.expected_opNorm_gram_sub_trace_le
-#print axioms GaussianGramConc.expected_opNorm_gram_sub_trace_le
