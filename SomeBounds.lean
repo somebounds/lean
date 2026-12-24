@@ -644,6 +644,31 @@ import SomeBounds.Vendor.SLT.RMT.Lieb
 import SomeBounds.Vendor.SLT.RMT.MatBern
 import SomeBounds.Vendor.SLT.SeparableSpaceSup
 import SomeBounds.Vendor.SLT.SubGaussian
+import SomeBounds.Concentration.IndependentProcesses
+import SomeBounds.Interfaces.CondSymmetrizable
+import SomeBounds.Interfaces.Symmetrizable
+import SomeBounds.Interfaces.SymmetrizableAssignment
+import SomeBounds.Matrix.HilbertMartingaleFreedman
+import SomeBounds.Interfaces.ConditionalHilbert
+import SomeBounds.Interfaces.HilbertSecondMoment
+import SomeBounds.Concentration.PermutationAssignment
+import SomeBounds.Concentration.PermutationAverages
+import SomeBounds.Concentration.PermutationComparison
+import SomeBounds.Concentration.PermutationComparisonCountable
+import SomeBounds.Concentration.PermutationCountable
+import SomeBounds.Concentration.PermutationEnvelope
+import SomeBounds.Concentration.PermutationIntegral
+import SomeBounds.Concentration.PermutationLaw
+import SomeBounds.Concentration.PermutationLoss
+import SomeBounds.Concentration.PermutationMarginals
+import SomeBounds.Concentration.PermutationMixture
+import SomeBounds.Concentration.PermutationReference
+import SomeBounds.Concentration.PermutationRows
+import SomeBounds.Concentration.PermutationSymmetrization
+import SomeBounds.Concentration.PermutationUpper
+import SomeBounds.Concentration.PermutationVariance
+import SomeBounds.Concentration.RandomTransposition
+import SomeBounds.Interfaces.PermutationSymmetrization
 
 /-! # SomeBounds
 

@@ -4,7 +4,7 @@ Some probability inequalities and statistical inference theorems in Lean 4.
 
 - David suggested some problems and gave feedback. AI agents did the mathematical and Lean work. See [sources and credits](PROVENANCE.md).
 - **Toolchain:** Lean `4.36.0` · Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`
-- **Checks** cover the 732 named declarations in SomeBounds.Audit.AllAxioms.
+- **Checks** cover the 903 named declarations in SomeBounds.Audit.AllAxioms.
 - **License & Third-Party Notices:** Apache 2.0 ([LICENSE](LICENSE), [PROVENANCE.md](PROVENANCE.md)).
 
 ## Highlights
@@ -24,6 +24,8 @@ Some probability inequalities and statistical inference theorems in Lean 4.
 
 ## Installation
 
+For [v0.3.0](https://github.com/somebounds/lean/releases/tag/v0.3.0), use `164ce14d900d4531d31198376b32319188396c91` and the [examples shipped with that release](https://github.com/somebounds/lean/blob/v0.3.0/SomeBounds/Decoupling/Examples/ConsumerTests.lean). The Linux archive belongs to that tag. On the development branch, run [the examples](release/ConsumerTests.lean) from the repository root with `lake env lean release/ConsumerTests.lean`. Cite the tag or full commit you used.
+
 Use Lean 4.36.0. Add this requirement to your `lakefile.toml`, replacing `REVISION` with the full commit ID from this checkout.
 
 ```toml
@@ -41,11 +43,14 @@ Import a unified facade or any specific module directly, e.g.:
 import SomeBounds.Interfaces.Bernstein
 import SomeBounds.Interfaces.SubGaussian
 import SomeBounds.Interfaces.Covering
+import SomeBounds.Interfaces.PermutationSymmetrization
 ```
+
+[The permutation example](release/PermutationExample.lean) applies `permuted_assignment` to uniform data, a uniform permutation and independent uniform reference ranks. It covers every cutoff for each sample size of at least two.
 
 ## Module index
 
-648 modules including the [umbrella import](SomeBounds.lean).
+673 modules including the [umbrella import](SomeBounds.lean).
 
 ### Analysis (9)
 
@@ -94,8 +99,25 @@ import SomeBounds.Interfaces.Covering
 - [`SomeBounds.Chaining.SparseGramRate`](SomeBounds/Chaining/SparseGramRate.lean)
 - [`SomeBounds.Chaining.SparseNet`](SomeBounds/Chaining/SparseNet.lean)
 
-### Concentration (24)
+### Concentration (42)
 
+- [`SomeBounds.Concentration.PermutationAssignment`](SomeBounds/Concentration/PermutationAssignment.lean)
+- [`SomeBounds.Concentration.PermutationAverages`](SomeBounds/Concentration/PermutationAverages.lean)
+- [`SomeBounds.Concentration.PermutationComparison`](SomeBounds/Concentration/PermutationComparison.lean)
+- [`SomeBounds.Concentration.PermutationComparisonCountable`](SomeBounds/Concentration/PermutationComparisonCountable.lean)
+- [`SomeBounds.Concentration.PermutationCountable`](SomeBounds/Concentration/PermutationCountable.lean)
+- [`SomeBounds.Concentration.PermutationEnvelope`](SomeBounds/Concentration/PermutationEnvelope.lean)
+- [`SomeBounds.Concentration.PermutationIntegral`](SomeBounds/Concentration/PermutationIntegral.lean)
+- [`SomeBounds.Concentration.PermutationLaw`](SomeBounds/Concentration/PermutationLaw.lean)
+- [`SomeBounds.Concentration.PermutationLoss`](SomeBounds/Concentration/PermutationLoss.lean)
+- [`SomeBounds.Concentration.PermutationMarginals`](SomeBounds/Concentration/PermutationMarginals.lean)
+- [`SomeBounds.Concentration.PermutationMixture`](SomeBounds/Concentration/PermutationMixture.lean)
+- [`SomeBounds.Concentration.PermutationReference`](SomeBounds/Concentration/PermutationReference.lean)
+- [`SomeBounds.Concentration.PermutationRows`](SomeBounds/Concentration/PermutationRows.lean)
+- [`SomeBounds.Concentration.PermutationSymmetrization`](SomeBounds/Concentration/PermutationSymmetrization.lean)
+- [`SomeBounds.Concentration.PermutationUpper`](SomeBounds/Concentration/PermutationUpper.lean)
+- [`SomeBounds.Concentration.PermutationVariance`](SomeBounds/Concentration/PermutationVariance.lean)
+- [`SomeBounds.Concentration.RandomTransposition`](SomeBounds/Concentration/RandomTransposition.lean)
 - [`SomeBounds.Concentration.BBMLocalBall`](SomeBounds/Concentration/BBMLocalBall.lean)
 - [`SomeBounds.Concentration.BLM616`](SomeBounds/Concentration/BLM616.lean)
 - [`SomeBounds.Concentration.BoundedVPlus`](SomeBounds/Concentration/BoundedVPlus.lean)
@@ -108,6 +130,7 @@ import SomeBounds.Interfaces.Covering
 - [`SomeBounds.Concentration.GaussianPsi2`](SomeBounds/Concentration/GaussianPsi2.lean)
 - [`SomeBounds.Concentration.HilbertFourthMoment`](SomeBounds/Concentration/HilbertFourthMoment.lean)
 - [`SomeBounds.Concentration.Hoeffding`](SomeBounds/Concentration/Hoeffding.lean)
+- [`SomeBounds.Concentration.IndependentProcesses`](SomeBounds/Concentration/IndependentProcesses.lean)
 - [`SomeBounds.Concentration.IndependentRowMoments`](SomeBounds/Concentration/IndependentRowMoments.lean)
 - [`SomeBounds.Concentration.LevyMaximal`](SomeBounds/Concentration/LevyMaximal.lean)
 - [`SomeBounds.Concentration.LqEfronStein`](SomeBounds/Concentration/LqEfronStein.lean)
@@ -210,12 +233,18 @@ The six modules draw on [435 internal modules](SomeBounds/Decoupling).
 - [`SomeBounds.Inference.InferenceTruncation`](SomeBounds/Inference/InferenceTruncation.lean)
 - [`SomeBounds.Inference.InferenceVariance`](SomeBounds/Inference/InferenceVariance.lean)
 
-### Interfaces (4)
+### Interfaces (10)
 
+- [`SomeBounds.Interfaces.PermutationSymmetrization`](SomeBounds/Interfaces/PermutationSymmetrization.lean)
 - [`SomeBounds.Interfaces.Bernstein`](SomeBounds/Interfaces/Bernstein.lean)
+- [`SomeBounds.Interfaces.CondSymmetrizable`](SomeBounds/Interfaces/CondSymmetrizable.lean)
+- [`SomeBounds.Interfaces.ConditionalHilbert`](SomeBounds/Interfaces/ConditionalHilbert.lean)
 - [`SomeBounds.Interfaces.Covering`](SomeBounds/Interfaces/Covering.lean)
 - [`SomeBounds.Interfaces.Decoupling`](SomeBounds/Interfaces/Decoupling.lean)
+- [`SomeBounds.Interfaces.HilbertSecondMoment`](SomeBounds/Interfaces/HilbertSecondMoment.lean)
 - [`SomeBounds.Interfaces.SubGaussian`](SomeBounds/Interfaces/SubGaussian.lean)
+- [`SomeBounds.Interfaces.SymmetrizableAssignment`](SomeBounds/Interfaces/SymmetrizableAssignment.lean)
+- [`SomeBounds.Interfaces.Symmetrizable`](SomeBounds/Interfaces/Symmetrizable.lean)
 
 ### LimitTheorems (15)
 
@@ -243,10 +272,11 @@ The six modules draw on [435 internal modules](SomeBounds/Decoupling).
 - [`SomeBounds.MEstimation.OffsetRadius`](SomeBounds/MEstimation/OffsetRadius.lean)
 - [`SomeBounds.MEstimation.QuadraticComparison`](SomeBounds/MEstimation/QuadraticComparison.lean)
 
-### Matrix (9)
+### Matrix (10)
 
 - [`SomeBounds.Matrix.CausalAR`](SomeBounds/Matrix/CausalAR.lean)
 - [`SomeBounds.Matrix.ComplexMatrixBernstein`](SomeBounds/Matrix/ComplexMatrixBernstein.lean)
+- [`SomeBounds.Matrix.HilbertMartingaleFreedman`](SomeBounds/Matrix/HilbertMartingaleFreedman.lean)
 - [`SomeBounds.Matrix.HilbertOperatorBernstein`](SomeBounds/Matrix/HilbertOperatorBernstein.lean)
 - [`SomeBounds.Matrix.MatBernIntrinsic`](SomeBounds/Matrix/MatBernIntrinsic.lean)
 - [`SomeBounds.Matrix.MatrixBernsteinWrapper`](SomeBounds/Matrix/MatrixBernsteinWrapper.lean)

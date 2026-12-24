@@ -6,6 +6,8 @@ import json, os, re, shutil, subprocess, sys, tempfile
 HERE = Path(__file__).resolve().parent
 SOURCE = "https://github.com/somebounds/lean.git"
 
+CONSUMER_TESTS = ("Forward", "Example", "ConsumerTests", "PermutationExample")
+
 def snapshot(index, log):
     api = [json.loads(line) for line in index.read_text().splitlines()]
     require(all(len(x) == 7 for x in api) and len({x[1] for x in api}) == len(api), "API rows")
@@ -66,7 +68,7 @@ def verify(checkout, dest, sha):
         run(consumer,"lake","exe","cache","get")
         targets = ["+"+name for names in modules.values() for name in names]
         run(consumer,"lake","build",*targets)
-        for test in ("Forward","Example","ConsumerTests","Index"):
+        for test in (*CONSUMER_TESTS, "Index"):
             run(consumer,"lake","env","lean",HERE/(test+".lean"))
         audit = consumer/"axioms.log"
         run(consumer,"lake","env","lean",sb/"SomeBounds/Audit/AllAxioms.lean",save=audit)
@@ -82,7 +84,7 @@ def verify(checkout, dest, sha):
             shutil.rmtree(build)
         unpack(target,checksum,packages,info,packages)
         run(consumer,"lake","build","--no-build",*targets)
-        for test in ("Example","Forward","ConsumerTests"):
+        for test in CONSUMER_TESTS:
             run(consumer,"lake","env","lean",HERE/(test+".lean"))
         (dest/"SHA256SUMS").write_text(checksum+"  "+target.name+"\n")
         print("Verified",target.name,checksum,count,observed)
