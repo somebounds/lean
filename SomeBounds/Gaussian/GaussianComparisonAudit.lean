@@ -3,9 +3,9 @@ import SomeBounds.Gaussian.GaussianComparison
 /-! Axiom audit and the Idio consumer check.
 
 The definition below is copied verbatim from
-`idiosyncratic-randomization-canonical/checks/Proofs/PanelRampGaussian.lean` (lines 4–6),
+the Gaussian comparison in the panel sampling argument,
 and the `example` type is the `sudakovFernique` field of `PermutationLiterature`
-(`checks/Permutation.lean`) and the `S7BernsteinLiterature` hypothesis, copied verbatim. -/
+and the `S7BernsteinLiterature` hypothesis, copied verbatim. -/
 
 open MeasureTheory ProbabilityTheory
 

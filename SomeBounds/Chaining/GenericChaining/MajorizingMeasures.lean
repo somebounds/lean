@@ -1,4 +1,4 @@
-import SomeBounds.Chaining.GenericChaining.Partition
+import SomeBounds.Chaining.GenericChaining.AdmissibleChain
 import SomeBounds.Chaining.GenericChaining.GrowthCondition
 
 /-!
@@ -9,13 +9,14 @@ of the capacity. Rescale width once to match the deterministic theorem.
 -/
 
 noncomputable section
-open Finset Real
+open Finset
+open Real (log log_pos sqrt_mul)
 open scoped Classical
 namespace GenericChaining
 
 variable {d : ℕ} {T : Finset (V d)}
 
-private def scale := 64 * √(2 * π) / √(log 2)
+private def scale := 64 * √(2 * Real.pi) / √(log 2)
 
 private theorem scale_pos : 0 < scale := by
   have := log_pos (show (1 : ℝ) < 2 by norm_num)
@@ -23,7 +24,7 @@ private theorem scale_pos : 0 < scale := by
   positivity
 
 private theorem rescale (n : ℕ) (σ : ℝ) :
-    scale * (σ * (√(log (capacity n)) * (√(2 * π))⁻¹ / 2)) = 32 * weight n * σ := by
+    scale * (σ * (√(log (capacity n)) * (√(2 * Real.pi))⁻¹ / 2)) = 32 * weight n * σ := by
   rw [log_capacity, sqrt_mul (by positivity)]
   have : 0 < log 2 := log_pos (by norm_num)
   unfold scale weight
@@ -45,7 +46,7 @@ private theorem width_growth (d : ℕ) :
     exact hg
 
 /-- One constant for all dimensions and cardinalities. -/
-def majorizingConstant := 72 * scale + 7 * √(2 * π)
+def majorizingConstant := 72 * scale + 7 * √(2 * Real.pi)
 
 theorem majorizingConstant_pos : 0 < majorizingConstant := by
   have := scale_pos
@@ -54,17 +55,17 @@ theorem majorizingConstant_pos : 0 < majorizingConstant := by
 
 /-- The tail bound uses the chain itself, before taking the infimum. -/
 theorem majorizingChain (hne : T.Nonempty) :
-    ∃ p, Admissible T p ∧ costLE T p (majorizingConstant * gaussWidth (T : Set (V d))) := by
-  obtain ⟨p, hp, hc⟩ := partition (width_growth d) hne
-  refine ⟨p, hp, fun x hx N => (hc x hx N).trans ?_⟩
+    ∃ π, Admissible T π ∧ costLE T π (majorizingConstant * gaussWidth (T : Set (V d))) := by
+  obtain ⟨π, hπ, hc⟩ := partition (width_growth d) hne
+  refine ⟨π, hπ, fun x hx N => (hc x hx N).trans ?_⟩
   unfold majorizingConstant
   linarith [diam_le_width hne.to_set T.finite_toSet.isBounded]
 
 /-- Talagrand's majorizing measures theorem, finite Euclidean form. -/
 theorem majorizingMeasures (hne : T.Nonempty) :
     gamma2 T ≤ majorizingConstant * gaussWidth (T : Set (V d)) := by
-  obtain ⟨p, hp, hc⟩ := majorizingChain hne
+  obtain ⟨π, hπ, hc⟩ := majorizingChain hne
   exact gamma2_le_of_chain (mul_nonneg majorizingConstant_pos.le
-    (gaussWidth_nonneg hne.to_set T.finite_toSet.isBounded)) hp hc
+    (gaussWidth_nonneg hne.to_set T.finite_toSet.isBounded)) hπ hc
 
 end GenericChaining

@@ -36,7 +36,7 @@ structure IsotropicRows (P : Measure Ω) {n p : ℕ} (ξ : Ω → Fin n → V p)
 /-! ### Bernstein's inequality for the normalized summands -/
 
 /-- The quadratic Taylor remainder is integrable under one exponential moment. -/
-private lemma exp_remainder (w l : ℝ) (hl : |l| ≤ 1 / 2) :
+lemma exp_remainder (w l : ℝ) (hl : |l| ≤ 1 / 2) :
     exp (l * w) ≤ 1 + l * w + 8 * l ^ 2 * exp |w| := by
   have ht (x : ℝ) : |exp x - (1 + x)| ≤ x ^ 2 * exp |x| := by
     have h := Complex.norm_exp_sub_sum_le_norm_mul_exp (x : ℂ) 2
@@ -129,7 +129,7 @@ private lemma sum_tail (W : Fin n → Ω → ℝ) (hind : iIndepFun W P)
 
 /-- Integrating the tail of `(X/L)²` against `exp` costs at most
 `∫₀^∞ 8 exp(-8t) dt = 1` in addition to the constant term. -/
-private lemma psi2_of_tail {X : Ω → ℝ} {L : ℝ} (hL : 0 < L) (hm : Measurable X)
+lemma psi2_of_tail {X : Ω → ℝ} {L : ℝ} (hL : 0 < L) (hm : Measurable X)
     (h : ∀ t : ℝ, 0 ≤ t → P.real {ω | L * t < |X ω|} ≤ 8 * exp (-9 * t ^ 2)) :
     HasPsi2Bound P X L := by
   let f (ω : Ω) := (X ω / L) ^ 2

@@ -3,6 +3,54 @@
  "packagesDir": ".lake/packages",
  "packages": [
   {
+   "url": "https://github.com/somebounds/statlean-compat.git",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "710ee7ddf8d7f860fd5354ed92f42e14364ab7c3",
+   "name": "StatLeanCompat",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "710ee7ddf8d7f860fd5354ed92f42e14364ab7c3",
+   "inherited": false,
+   "configFile": "lakefile.toml"
+  },
+  {
+   "url": "https://github.com/somebounds/flt-compat.git",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "69efbb0dfcbe5d72d8bf905ab58efc417a08abeb",
+   "name": "FLTCompat",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "69efbb0dfcbe5d72d8bf905ab58efc417a08abeb",
+   "inherited": false,
+   "configFile": "lakefile.toml"
+  },
+  {
+   "url": "https://github.com/somebounds/autores-compat.git",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "557336364ecb1071d94d18facc165e601679fc8f",
+   "name": "AutoResCompat",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "557336364ecb1071d94d18facc165e601679fc8f",
+   "inherited": false,
+   "configFile": "lakefile.toml"
+  },
+  {
+   "url": "https://github.com/somebounds/slt-compat.git",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "f6eb4856850cb86328dcb42ceb26b813d780485b",
+   "name": "SLTCompat",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "f6eb4856850cb86328dcb42ceb26b813d780485b",
+   "inherited": false,
+   "configFile": "lakefile.toml"
+  },
+  {
    "url": "https://github.com/leanprover-community/mathlib4.git",
    "type": "git",
    "subDir": null,

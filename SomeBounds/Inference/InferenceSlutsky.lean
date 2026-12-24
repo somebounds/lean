@@ -1,3 +1,13 @@
+/- Earlier StatLean Contributors notice retained below.
+See PROVENANCE.md for attribution.
+SomeBounds updated the module layout for Lean 4.36. -/
+/-
+Copyright (c) 2025 Rémy Degenne. All rights reserved.
+Released under Apache 2.0. See licenses/Mathlib-LICENSE.
+Authors: Rémy Degenne
+Adapted the fixed-space Slutsky proof to row-dependent spaces.
+https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/ConvergenceInDistribution.lean#L191
+-/
 /-
 Copyright (c) 2026 StatLean Contributors. All rights reserved.
 Released under the Apache License, Version 2.0.

@@ -6,7 +6,7 @@ import SomeBounds.Vendor.FoML.ToMathlib.SudakovFernique
 Restates the ported FoML Sudakov–Fernique theorem
 (`FoML.ToMathlib.integral_iSup_linear_le`) with the product Gaussian written out and the
 summand in the order `g i * B j i`, which is the form of `PanelSampling.gaussianMax` in
-`idiosyncratic-randomization-canonical/checks/Proofs/PanelRampGaussian.lean`.
+the panel sampling argument.
 Gaussian integration by parts is `FoML.ToMathlib.integral_mul_stdGaussianPi_eq_integral_partial`
 (coordinate form) and `FoML.ToMathlib.integral_mulVec_mul_eq_sum_integral` (covariance form).
 -/

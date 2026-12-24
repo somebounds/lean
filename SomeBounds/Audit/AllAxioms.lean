@@ -36,6 +36,7 @@ import SomeBounds.EmpiricalProcess.HalfspaceVC
 import SomeBounds.Concentration.HilbertFourthMoment
 import SomeBounds.Concentration.Hoeffding
 import SomeBounds.Concentration.LevyMaximal
+import SomeBounds.Concentration.LqEfronStein
 import SomeBounds.LimitTheorems.LevyProkhorovBL
 import SomeBounds.Analysis.MeasurableProjection
 import SomeBounds.LimitTheorems.MultivariateCLT
@@ -46,16 +47,31 @@ import SomeBounds.Gaussian.GaussianStein.Stampacchia
 import SomeBounds.Gaussian.GaussianStein.SteinW1
 import SomeBounds.Gaussian.GaussianStein.GaussianKLPinsker
 import SomeBounds.Chaining.GenericChaining.Main
+import SomeBounds.Chaining.GenericChaining.CommonChain
+import SomeBounds.Chaining.MixedChains
 import SomeBounds.Matrix.CausalAR
 import SomeBounds.Matrix.MatrixDeviation
 import SomeBounds.EmpiricalProcess.MultiplierProcess
 import SomeBounds.Matrix.QuadraticDecoupling
+import SomeBounds.Matrix.SchattenGaussianIBP
+import SomeBounds.Decoupling.ConvexDecoupling
+import SomeBounds.Decoupling.FixedPartition
+import SomeBounds.Decoupling.Ordered
+import SomeBounds.Decoupling.PartitionChoice
+import SomeBounds.Decoupling.TangentVariance
 import SomeBounds.Chaining.DirksenMoments
+import SomeBounds.Discrepancy.DonskerSelectors
 import SomeBounds.Discrepancy.LSVRounding
 import SomeBounds.Chaining.FiniteDudley
 import SomeBounds.Discrepancy.GramSchmidtWalk
 import SomeBounds.Concentration.BBMLocalBall
 import SomeBounds.Discrepancy.MendelsonPartialColoring
+import SomeBounds.MEstimation.QuadraticComparison
+import SomeBounds.MEstimation.OffsetRadius
+import SomeBounds.MEstimation.OffsetPrediction
+import SomeBounds.MEstimation.OffsetLocalization
+import SomeBounds.MEstimation.OffsetConcentration
+import SomeBounds.Discrepancy.WeightedHereditary
 import SomeBounds.EmpiricalProcess.DonskerEmpiricalProcess
 import SomeBounds.Analysis.HolomorphicFunctionalCalculus
 import SomeBounds.Causal.GFormula
@@ -70,9 +86,22 @@ import SomeBounds.Matrix.MatrixFreedman
 import SomeBounds.Interfaces.Bernstein
 import SomeBounds.Interfaces.Covering
 import SomeBounds.Interfaces.SubGaussian
+import SomeBounds.Interfaces.Decoupling
 import SomeBounds.Stochastic.JumpProcess
 import SomeBounds.Stochastic.StoppedClockChaining
 import SomeBounds.Causal.SNMM
+import SomeBounds.Chaining.SparseGramRate
+import SomeBounds.Decoupling.ExpectedMaximum
+import SomeBounds.Decoupling.ExpectedResult
+import SomeBounds.Discrepancy.MendelsonCutoff
+import SomeBounds.Discrepancy.MendelsonCountable
+import SomeBounds.Discrepancy.MendelsonHereditary
+import SomeBounds.Discrepancy.MendelsonGaussianWidth
+import SomeBounds.Discrepancy.MendelsonLocalNets
+import SomeBounds.Discrepancy.MendelsonLocalize
+import SomeBounds.Discrepancy.MendelsonGaussian
+import SomeBounds.Discrepancy.MendelsonSamples
+import SomeBounds.Discrepancy.MendelsonPointwise
 
 -- Integral representation on L∞ subspaces and finite-exponent Lᵖ
 #print axioms RieszBounded.l1Representation
@@ -189,6 +218,15 @@ import SomeBounds.Causal.SNMM
 #print axioms PositiveReplacement.blm616_of_memLp
 #print axioms PositiveReplacement.bounded_vPlus_tail_unconditional
 #print axioms PositiveReplacement.bounded_vPlus_tail_of_memLp
+#print axioms PositiveReplacement.convexOn_bregmanPow
+#print axioms PositiveReplacement.phiEntropy_subadditive_prod
+#print axioms PositiveReplacement.phiEntropy_subadditive
+#print axioms PositiveReplacement.phiEntropy_pos_part_le_vPlus
+#print axioms PositiveReplacement.lq_efronStein_pos
+#print axioms PositiveReplacement.lq_efronStein_pos_kappa3
+#print axioms PositiveReplacement.lq_efronStein_neg
+#print axioms PositiveReplacement.lq_efronStein_abs
+#print axioms PositiveReplacement.lq_efronStein_sym
 #print axioms DualSudakov.dualSudakov
 #print axioms HilbertMoments.mean_fourth
 -- Vector limits and bounded-Lipschitz tests
@@ -250,6 +288,14 @@ import SomeBounds.Causal.SNMM
 #print axioms MatrixDeviation.IsotropicRows.increments
 #print axioms MatrixDeviation.matrixDeviation
 #print axioms MatrixDeviation.liawMatrixDev
+-- Gaussian matrix series, trace moments and operator norm
+#print axioms SchattenGaussianIBP.trace_pow_two_mul_gaussianIBP
+#print axioms SchattenGaussianIBP.sum_trace_mul_pow_le
+#print axioms SchattenGaussianIBP.trace_pow_two_mul_le_rec
+#print axioms SchattenGaussianIBP.trace_pow_two_mul_le
+#print axioms SchattenGaussianIBP.trace_pow_two_mul_rpow_le
+#print axioms SchattenGaussianIBP.rect_trace_pow_le
+#print axioms SchattenGaussianIBP.expected_symOpNorm_le
 -- Empirical multiplier process inequality (Mendelson 2016 Theorem 4.4)
 #print axioms MultiplierProcess.multiplierProcess
 #print axioms MultiplierProcess.mendelsonMultiplier
@@ -257,6 +303,38 @@ import SomeBounds.Causal.SNMM
 #print axioms QuadraticDecoupling.offDiagonal
 #print axioms QuadraticDecoupling.diagonalComparison
 #print axioms QuadraticDecoupling.quadraticDecoupling
+-- Ordered sums and choices from distinct blocks
+#print axioms SomeBounds.Decoupling.orderedSum
+#print axioms SomeBounds.Decoupling.toChoice_toTuple
+#print axioms SomeBounds.Decoupling.toTuple_toChoice
+-- Uniform fixed-size partitions
+#print axioms SomeBounds.Decoupling.FixedPartition.eligibleEquiv
+#print axioms SomeBounds.Decoupling.FixedPartition.choiceEquiv
+#print axioms SomeBounds.Decoupling.FixedPartition.available
+#print axioms SomeBounds.Decoupling.FixedPartition.aligned_card
+#print axioms SomeBounds.Decoupling.FixedPartition.aligned_nat
+#print axioms SomeBounds.Decoupling.FixedPartition.normalized
+#print axioms SomeBounds.Decoupling.FixedPartition.variance_avg
+#print axioms SomeBounds.Decoupling.FixedPartition.variance_bound
+#print axioms SomeBounds.Decoupling.FixedPartition.block_label
+#print axioms SomeBounds.Decoupling.FixedPartition.independent_blocks
+#print axioms SomeBounds.Decoupling.FixedPartition.independent_selected
+#print axioms SomeBounds.Decoupling.FixedPartition.split_law
+#print axioms SomeBounds.Decoupling.FixedPartition.iid_fixed
+#print axioms SomeBounds.Decoupling.FixedPartition.Test.reversed_test
+-- Forward convex decoupling
+#print axioms SomeBounds.Decoupling.orderedSum_eq_zero_of_card_lt
+#print axioms SomeBounds.Decoupling.convexDecoupling
+#print axioms SomeBounds.Decoupling.convexDecoupling_two
+#print axioms SomeBounds.Decoupling.convexDecoupling_canonical
+-- Variance of tangent sequences
+#print axioms SomeBounds.Decoupling.TangentVariance.variance_identity
+#print axioms SomeBounds.Decoupling.TangentVariance.variance_le
+#print axioms SomeBounds.Decoupling.TangentVariance.second_moment_le
+#print axioms SomeBounds.Decoupling.TangentVariance.Sharp.independent
+#print axioms SomeBounds.Decoupling.TangentVariance.Sharp.fair
+#print axioms SomeBounds.Decoupling.TangentVariance.Sharp.satisfies
+#print axioms SomeBounds.Decoupling.TangentVariance.Sharp.equality
 -- Dirksen tail-to-moment & decoupled generic-chaining L_p bounds (Lemmas A.1, A.4, A.5)
 #print axioms DirksenMoments.moment_from_tail
 #print axioms DirksenMoments.dirksenChainingMoment
@@ -269,6 +347,73 @@ import SomeBounds.Causal.SNMM
 #print axioms GramSchmidtWalk.gramSchmidt14
 #print axioms BBMLocalBall.local_ball
 #print axioms MendelsonPartialColoring.mendelson35
+-- Hereditary discrepancy for Donsker classes
+#print axioms MendelsonPartialColoring.Links.w_pos
+#print axioms MendelsonPartialColoring.Links.w_sq
+#print axioms MendelsonPartialColoring.Links.w_step
+#print axioms MendelsonPartialColoring.Links.cap_step
+#print axioms MendelsonPartialColoring.Links.cap_two
+#print axioms MendelsonPartialColoring.Links.cap_growth
+#print axioms MendelsonPartialColoring.Links.rad_nn
+#print axioms MendelsonPartialColoring.Links.rad_sq
+#print axioms MendelsonPartialColoring.Links.rad_zero
+#print axioms MendelsonPartialColoring.Links.partial_links
+#print axioms MendelsonPartialColoring.Links.coin_links
+#print axioms SomeBounds.Discrepancy.DonskerColoring.cap_mono
+#print axioms SomeBounds.Discrepancy.DonskerColoring.cap_pos
+#print axioms SomeBounds.Discrepancy.DonskerColoring.w_ge
+#print axioms SomeBounds.Discrepancy.DonskerColoring.rad_le
+#print axioms SomeBounds.Discrepancy.DonskerColoring.rad_mono
+#print axioms SomeBounds.Discrepancy.DonskerColoring.gamma_le
+#print axioms SomeBounds.Discrepancy.DonskerColoring.gamma_nn
+#print axioms SomeBounds.Discrepancy.DonskerColoring.small_ge
+#print axioms SomeBounds.Discrepancy.DonskerColoring.signed_sub
+#print axioms SomeBounds.Discrepancy.DonskerColoring.continuous_signed
+#print axioms SomeBounds.Discrepancy.DonskerColoring.Chain.converges
+#print axioms SomeBounds.Discrepancy.DonskerColoring.Chain.telescope
+#print axioms SomeBounds.Discrepancy.DonskerColoring.Chain.links_size
+#print axioms SomeBounds.Discrepancy.DonskerColoring.Chain.link_mem
+#print axioms SomeBounds.Discrepancy.DonskerColoring.Chain.root_dom
+#print axioms SomeBounds.Discrepancy.DonskerColoring.Chain.finish
+#print axioms SomeBounds.Discrepancy.DonskerColoring.Chain.round
+#print axioms SomeBounds.Discrepancy.DonskerColoring.fixed_chains
+#print axioms SomeBounds.Discrepancy.DonskerColoring.finite_of_costs
+#print axioms SomeBounds.Discrepancy.DonskerColoring.Compact.majorizing
+#print axioms SomeBounds.Discrepancy.DonskerColoring.bounded_image
+#print axioms SomeBounds.Discrepancy.DonskerColoring.costs_nonempty
+#print axioms SomeBounds.Discrepancy.DonskerColoring.finite_sample
+#print axioms SomeBounds.Discrepancy.DonskerColoring.local_bounded
+#print axioms SomeBounds.Discrepancy.DonskerColoring.tail_of_cover
+#print axioms SomeBounds.Discrepancy.DonskerColoring.near_self
+#print axioms SomeBounds.Discrepancy.DonskerColoring.population_cover
+#print axioms SomeBounds.Discrepancy.DonskerColoring.projected_bound
+#print axioms SomeBounds.Discrepancy.DonskerColoring.mean_width
+#print axioms SomeBounds.Discrepancy.DonskerColoring.mean_tail
+#print axioms SomeBounds.Discrepancy.DonskerColoring.OuterMeanLT.add
+#print axioms SomeBounds.Discrepancy.DonskerColoring.OuterMeanLT.scale
+#print axioms SomeBounds.Discrepancy.DonskerColoring.OuterMeanLT.loosen
+#print axioms SomeBounds.Discrepancy.DonskerColoring.outer_of_square
+#print axioms SomeBounds.Discrepancy.DonskerColoring.project_sq
+#print axioms SomeBounds.Discrepancy.DonskerColoring.envelope_mean
+#print axioms SomeBounds.Discrepancy.DonskerColoring.subset_mean
+#print axioms SomeBounds.Discrepancy.DonskerColoring.mean_hereditary
+#print axioms SomeBounds.Discrepancy.DonskerColoring.hereditary
+#print axioms SomeBounds.Discrepancy.DonskerColoring.nearest_cost_iff
+#print axioms SomeBounds.Discrepancy.DonskerColoring.hereditary_raw
+#print axioms GramSchmidtWalk.TwoRows.tail_coloring
+#print axioms MendelsonPartialColoring.Links.balanced_links
+#print axioms SomeBounds.Discrepancy.DonskerColoring.dist_scale
+#print axioms SomeBounds.Discrepancy.DonskerColoring.gamma_scale_le
+#print axioms SomeBounds.Discrepancy.DonskerColoring.weighted_finite
+#print axioms SomeBounds.Discrepancy.DonskerColoring.weighted_mean_tail
+#print axioms SomeBounds.Discrepancy.DonskerColoring.weighted_mean_hereditary
+#print axioms SomeBounds.Discrepancy.DonskerColoring.weighted_hereditary
+#print axioms SomeBounds.Discrepancy.DonskerColoring.weighted_raw
+#print axioms SomeBounds.Discrepancy.DonskerColoring.row_rounding
+#print axioms SomeBounds.Discrepancy.DonskerColoring.BalancedAt.round
+#print axioms SomeBounds.Discrepancy.DonskerColoring.binary_finite
+#print axioms SomeBounds.Discrepancy.DonskerColoring.binary_hereditary
+#print axioms SomeBounds.Discrepancy.DonskerColoring.binary_raw
 -- Empirical processes (van der Vaart & Wellner: squares GC, Hoffmann–Jørgensen 3rd moment, uniform entropy, symmetric convex hull)
 #print axioms DonskerEmpiricalProcess.squaresGC
 #print axioms DonskerEmpiricalProcess.thirdMoment
@@ -494,3 +639,259 @@ import SomeBounds.Causal.SNMM
 #print axioms SomeBounds.Bernstein.matrix_freedman_intrinsic
 #print axioms SomeBounds.Bernstein.matrix_freedman_rectangular
 #print axioms SomeBounds.Bernstein.matrix_azuma_rectangular
+
+#print axioms SomeBounds.Discrepancy.jointColoring
+#print axioms SomeBounds.Discrepancy.UniformWeightedEvent.unweighted
+#print axioms SomeBounds.Discrepancy.sampleBudget_div_le
+#print axioms SomeBounds.Discrepancy.cover_at_resolution
+
+#print axioms SomeBounds.MEstimation.mean_concave
+#print axioms SomeBounds.MEstimation.three_radii
+#print axioms SomeBounds.MEstimation.variance_transfer
+#print axioms SomeBounds.MEstimation.norm_comparison_on_event
+#print axioms SomeBounds.MEstimation.enlargement_slack
+
+#print axioms SomeBounds.MEstimation.offset_localization_abstract
+#print axioms SomeBounds.MEstimation.iSup_offsetXi_eq_neg_iInf
+#print axioms SomeBounds.MEstimation.three_point
+
+#print axioms SomeBounds.MEstimation.Prediction.peak_and_fit
+#print axioms SomeBounds.MEstimation.Prediction.attained
+#print axioms SomeBounds.MEstimation.Prediction.relative_cost
+#print axioms SomeBounds.MEstimation.Prediction.no_variation
+#print axioms SomeBounds.MEstimation.Prediction.close_to_peak
+#print axioms SomeBounds.MEstimation.Prediction.sample_limits
+#print axioms SomeBounds.MEstimation.Prediction.expected_limits
+#print axioms SomeBounds.MEstimation.Prediction.optimizer
+#print axioms SomeBounds.MEstimation.Prediction.sample_event
+#print axioms SomeBounds.MEstimation.Prediction.fixed_budget
+#print axioms SomeBounds.MEstimation.Prediction.integrated_upper
+#print axioms SomeBounds.MEstimation.Prediction.sample_upper
+#print axioms SomeBounds.MEstimation.Prediction.quadratic_event
+
+#print axioms SomeBounds.MEstimation.modulus_concave
+#print axioms SomeBounds.MEstimation.modulus_mono
+#print axioms SomeBounds.MEstimation.own_radius
+#print axioms SomeBounds.MEstimation.offset_strict
+#print axioms SomeBounds.MEstimation.comparison_gap
+#print axioms SomeBounds.MEstimation.fitted_max
+#print axioms SomeBounds.MEstimation.near_optimal_radii
+
+#print axioms SomeBounds.MEstimation.quadratic_comparison
+#print axioms SomeBounds.MEstimation.comparison
+#print axioms SomeBounds.MEstimation.tamed_integral
+#print axioms SomeBounds.MEstimation.subgradient
+#print axioms SomeBounds.MEstimation.quadratic_gap
+#print axioms SomeBounds.MEstimation.transfer_gap
+#print axioms SomeBounds.MEstimation.clip_row
+#print axioms SomeBounds.MEstimation.convex_radius
+#print axioms SomeBounds.MEstimation.product_gap
+
+-- Graph-informed API cleanup (Orlicz-MGF conversions & shared helpers)
+#print axioms DirksenMoments.mgf_of_psi
+#print axioms DirksenMoments.psi_of_mgf_pos
+#print axioms DirksenMoments.psi_of_mgf
+#print axioms SomeBounds.SubGaussian.mgf_of_psi2
+#print axioms SomeBounds.SubGaussian.isSubGaussian_of_psi2
+#print axioms SomeBounds.SubGaussian.psi2_of_mgf
+#print axioms SomeBounds.SubGaussian.psi2_of_mgf_pos
+#print axioms SomeBounds.SubGaussian.psi2_of_isSubGaussian
+#print axioms GenericChaining.geometric_budget
+#print axioms GenericChaining.start_level
+#print axioms MatrixDeviation.exp_remainder
+#print axioms MatrixDeviation.psi2_of_tail
+
+-- Decoupling library headline targets (Items 1–31, facades & post-139654 frontier)
+#print axioms SomeBounds.Decoupling.UStats.hoeffding_statistic_eq_uStatAvgOf
+#print axioms SomeBounds.Decoupling.UStats.convex_loss_le_avg_split
+#print axioms SomeBounds.Decoupling.UStats.convex_loss_le_fixed_split_iid
+#print axioms SomeBounds.Decoupling.UStats.canonical_variance_full
+#print axioms SomeBounds.Decoupling.UStats.canonical_variance_split
+#print axioms SomeBounds.Decoupling.UStats.canonical_variance_ratio
+#print axioms SomeBounds.Decoupling.UStats.hoeffding_decomposition
+#print axioms SomeBounds.Decoupling.UStats.hoeffding_kernel_variance
+#print axioms SomeBounds.Decoupling.UStats.hoeffding_after_linear
+#print axioms SomeBounds.Decoupling.UStats.convex_forward_offDiag_canonical
+#print axioms SomeBounds.Decoupling.UStats.convex_reverse
+#print axioms SomeBounds.Decoupling.UStats.argument_symmetry_counterexample
+#print axioms SomeBounds.Decoupling.UStats.tail_forward
+#print axioms SomeBounds.Decoupling.UStats.tail_reverse
+#print axioms SomeBounds.Decoupling.UStats.maxima_convex_forward
+#print axioms SomeBounds.Decoupling.UStats.maxima_tail_forward
+#print axioms SomeBounds.Decoupling.UStats.maxima_moment_forward
+#print axioms SomeBounds.Decoupling.UStats.poly_homogeneous_forward
+#print axioms SomeBounds.Decoupling.UStats.poly_homogeneous_reverse
+#print axioms SomeBounds.Decoupling.UStats.poly_mixed_convex
+#print axioms SomeBounds.Decoupling.UStats.poly_mixed_tails
+#print axioms SomeBounds.Decoupling.Chaos.randomize_canonical_process
+#print axioms SomeBounds.Decoupling.Chaos.randomize_partial_lower
+#print axioms SomeBounds.Decoupling.Chaos.randomize_partial_upper
+#print axioms SomeBounds.Decoupling.Chaos.randomize_signed_tail
+#print axioms SomeBounds.Decoupling.Chaos.randomize_signed_tail_order_one
+#print axioms SomeBounds.Decoupling.Chaos.randomize_unsigned_tail_closed
+#print axioms SomeBounds.Decoupling.Chaos.randomize_unsigned_tail_one_long_block
+#print axioms SomeBounds.Decoupling.Chaos.randomize_unsigned_tail_small
+#print axioms SomeBounds.Decoupling.Chaos.randomize_unsigned_tail_all_thresholds
+#print axioms SomeBounds.Decoupling.Chaos.randomize_unsigned_tail_adjacent
+#print axioms SomeBounds.Decoupling.Chaos.randomize_unsigned_tail_adjacent_sharp
+#print axioms SomeBounds.Decoupling.Chaos.randomize_unsigned_tail_complementary
+#print axioms SomeBounds.Decoupling.Chaos.randomize_unsigned_tail_complementary_order_two
+#print axioms SomeBounds.Decoupling.Chaos.bonami_moment
+#print axioms SomeBounds.Decoupling.Chaos.bonami_lower_tail
+#print axioms SomeBounds.Decoupling.Chaos.sign_poly_max_log
+#print axioms SomeBounds.Decoupling.Chaos.sign_poly_covering_sup
+#print axioms SomeBounds.Decoupling.Chaos.rosenthal_nonnegative
+#print axioms SomeBounds.Decoupling.Chaos.rosenthal_canonical
+#print axioms SomeBounds.Decoupling.Chaos.rosenthal_canonical_low
+#print axioms SomeBounds.Decoupling.Chaos.hj_low_original_quantile
+#print axioms SomeBounds.Decoupling.Chaos.order_two_moment
+#print axioms SomeBounds.Decoupling.Chaos.order_two_exponential_tail
+#print axioms SomeBounds.Decoupling.Chaos.higher_order_banach_moment_tail
+#print axioms SomeBounds.Decoupling.Chaos.higher_order_scalar_table_summed
+#print axioms SomeBounds.Decoupling.Chaos.higher_order_scalar_moment_grid
+#print axioms SomeBounds.Decoupling.Chaos.higher_order_scalar_order_tail_grid
+#print axioms SomeBounds.Decoupling.Chaos.higher_order_scalar_threshold_tail_grid
+#print axioms SomeBounds.Decoupling.IndependentSums.levy_maximal
+#print axioms SomeBounds.Decoupling.IndependentSums.hoffmann_jorgensen_moment
+#print axioms SomeBounds.Decoupling.IndependentSums.khinchin_kahane
+#print axioms SomeBounds.Decoupling.IndependentSums.latala_nonnegative
+#print axioms SomeBounds.Decoupling.IndependentSums.latala_symmetric
+#print axioms SomeBounds.Decoupling.IndependentSums.nonnegative_copies_second_moment
+#print axioms SomeBounds.Decoupling.IndependentSums.horvitz_thompson_second_moment
+#print axioms SomeBounds.Decoupling.IndependentSums.nonnegative_copies_sharp
+#print axioms SomeBounds.Decoupling.Stopping.wald_first
+#print axioms SomeBounds.Decoupling.Stopping.wald_second
+#print axioms SomeBounds.Decoupling.Stopping.stopped_max_powers
+#print axioms SomeBounds.Decoupling.Stopping.stopped_max_powers_unbounded
+#print axioms SomeBounds.Decoupling.Stopping.stopped_ustat_martingale
+#print axioms SomeBounds.Decoupling.Stopping.stopped_ustat_bounded_mean_zero
+#print axioms SomeBounds.Decoupling.Stopping.stopped_ustat_maximal_le_two
+#print axioms SomeBounds.Decoupling.Stopping.martingale_running_paths
+#print axioms SomeBounds.Decoupling.Stopping.martingale_running_paths_limit
+#print axioms SomeBounds.Decoupling.Stopping.ville_exact_crossing
+#print axioms SomeBounds.Decoupling.Stopping.ville_exact_deductions_nonneg
+#print axioms SomeBounds.Decoupling.Martingales.tangent_construct
+#print axioms SomeBounds.Decoupling.Martingales.constructed_tangent_variance_le
+#print axioms SomeBounds.Decoupling.Martingales.markov_tangent_variance_le
+#print axioms SomeBounds.Decoupling.Martingales.tangent_product_le
+#print axioms SomeBounds.Decoupling.Martingales.tangent_exponential_le
+#print axioms SomeBounds.Decoupling.Martingales.without_replacement_exponential_le
+#print axioms SomeBounds.Decoupling.Martingales.tangent_scalar_moment_le
+#print axioms SomeBounds.Decoupling.Martingales.tangent_scalar_controlled_le
+#print axioms SomeBounds.Decoupling.Martingales.tangent_tail_counterexample
+#print axioms SomeBounds.Decoupling.Martingales.tangent_vector_counterexample
+#print axioms SomeBounds.Decoupling.Martingales.burkholder_differential_subordination
+#print axioms SomeBounds.Decoupling.Martingales.burkholder_predictable_signs
+#print axioms SomeBounds.Decoupling.Martingales.martingale_max_square_equiv
+#print axioms SomeBounds.Decoupling.Martingales.martingale_rosenthal_upper
+#print axioms SomeBounds.Decoupling.Martingales.martingale_rosenthal_lower
+#print axioms SomeBounds.Decoupling.Martingales.self_normalized_upper
+#print axioms SomeBounds.Decoupling.Martingales.self_normalized_ratio
+
+-- Simultaneous sparse quadratic bound on finite grids (SDID)
+#print axioms GenericChaining.sparse_gram_tail
+#print axioms GenericChaining.sparse_gram_grid
+#print axioms GenericChaining.sparse_gram_rate_grid
+
+-- Bounded scalar one-grid expected-maximum decoupling (Adamczak Lemma 10 / Theorem 6)
+#print axioms SomeBounds.Decoupling.LargeTerms.Rows.Array.expected_maximum
+#print axioms SomeBounds.Decoupling.SectionMaximum.one_term
+#print axioms SomeBounds.Decoupling.SectionMaximum.moment
+
+-- Mendelson hereditary discrepancy for countable classes with finite initial cost and vanishing population gamma tails
+#print axioms SomeBounds.Discrepancy.Mendelson.assemble
+#print axioms SomeBounds.Discrepancy.Mendelson.countable_of_nets
+#print axioms SomeBounds.Discrepancy.Mendelson.countable_gamma
+#print axioms SomeBounds.Discrepancy.Mendelson.countable_cutoff
+#print axioms SomeBounds.Discrepancy.Mendelson.countable_full
+#print axioms SomeBounds.Discrepancy.Mendelson.countable_hereditary
+#print axioms SomeBounds.Discrepancy.Mendelson.population_hereditary
+
+-- Item 28: one-call constructed scalar tangent wrappers
+#print axioms SomeBounds.Decoupling.Martingales.tangent_rectangles
+#print axioms SomeBounds.Decoupling.Martingales.constructed_tangent_scalar_moment_le
+#print axioms SomeBounds.Decoupling.Martingales.constructed_tangent_scalar_controlled_le
+#print axioms SomeBounds.Decoupling.Martingales.exists_tangent_scalar_decoupling
+#print axioms SomeBounds.Decoupling.Martingales.exists_tangent_scalar_moment_le
+
+-- Item 14: a.e.-bounded order-two kernels and Hilbert operator / bilinear equivalence
+#print axioms SomeBounds.Decoupling.Chaos.order_two_operator_iff_bilinear
+#print axioms SomeBounds.Decoupling.Chaos.order_two_clip_assumptions
+#print axioms SomeBounds.Decoupling.Chaos.order_two_four_terms_ae
+#print axioms SomeBounds.Decoupling.Chaos.order_two_moment_ae
+#print axioms SomeBounds.Decoupling.Chaos.order_two_exponential_tail_ae
+#print axioms SomeBounds.Decoupling.Chaos.order_two_tail_min_ae
+
+-- Item 12: Dudley entropy-integral and Gamma-function polynomial covering bounds
+#print axioms SomeBounds.Decoupling.Chaos.sign_poly_dyadic_le_dudley_integral
+#print axioms SomeBounds.Decoupling.Chaos.sign_poly_dudley_integral_chain
+#print axioms SomeBounds.Decoupling.Chaos.sign_poly_dudley_integral_sup
+#print axioms SomeBounds.Decoupling.Chaos.sign_poly_entropy_integral_le
+#print axioms SomeBounds.Decoupling.Chaos.sign_poly_gamma_chain
+#print axioms SomeBounds.Decoupling.Chaos.sign_poly_gamma_sup
+
+-- Mendelson Gaussian pregaussian bridge and sample-path transfer (6 modules, 10 public declarations)
+#print axioms SomeBounds.Discrepancy.Mendelson.Gaussian.factor_pos
+#print axioms SomeBounds.Discrepancy.Mendelson.Gaussian.finite_width
+#print axioms SomeBounds.Discrepancy.Mendelson.Local.FiniteCost.nets
+#print axioms SomeBounds.Discrepancy.Mendelson.Local.tendsto_gamma
+#print axioms SomeBounds.Discrepancy.Mendelson.Pregaussian.comp
+#print axioms SomeBounds.Discrepancy.Mendelson.Pregaussian.costs_gamma
+#print axioms SomeBounds.Discrepancy.Mendelson.pregaussian_hereditary
+#print axioms SomeBounds.Discrepancy.Mendelson.PointwiseCore.transfer
+#print axioms SomeBounds.Discrepancy.Mendelson.pointwise_hereditary
+#print axioms SomeBounds.Discrepancy.Mendelson.pregaussian_pointwise_hereditary
+
+-- Item 15b: Adamczak original ungridded block L2 section norms (bounded real case, K_d^p on pth moment)
+#print axioms SomeBounds.Decoupling.Chaos.higher_order_scalar_native_moment
+#print axioms SomeBounds.Decoupling.Chaos.higher_order_scalar_native_maximal_lp
+#print axioms SomeBounds.Decoupling.Chaos.higher_order_scalar_native_moment_of_lp
+#print axioms SomeBounds.Decoupling.Chaos.higher_order_scalar_native_order_tail
+#print axioms SomeBounds.Decoupling.Chaos.higher_order_scalar_native_threshold_tail
+
+-- Common admissible chain for two pullback pseudometrics
+#print axioms GenericChaining.Admissible.common
+
+-- Mixed two-distance chaining tails (single chain and two separate chains via CommonChain)
+#print axioms GenericChaining.mixed_chaining_tail
+#print axioms GenericChaining.mixed_chaining_tail_dist
+#print axioms GenericChaining.mixed_chaining_tail_of_chains
+
+-- Donsker Gaussian multiplier bridge (product-coordinate canonical and Pointwise routes, 37 public theorems)
+#print axioms SomeBounds.Discrepancy.DonskerColoring.measurePreserving_sampleRow
+#print axioms SomeBounds.Discrepancy.DonskerColoring.canonicalIID
+#print axioms SomeBounds.Discrepancy.DonskerColoring.canonical_row_outer_eq
+#print axioms SomeBounds.Discrepancy.DonskerColoring.donsker_of_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.gaussianMultiplier_of_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.gaussianMultiplier_of_pointwise
+#print axioms SomeBounds.Discrepancy.DonskerColoring.gaussianMultiplierRule_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.gaussianMultiplierRule_of_pointwise
+#print axioms SomeBounds.Discrepancy.DonskerColoring.gaussianMultiplierRule_of_canonical_witness
+#print axioms SomeBounds.Discrepancy.DonskerColoring.mean_width_of_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.mean_tail_of_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.mean_width_of_pointwise
+#print axioms SomeBounds.Discrepancy.DonskerColoring.mean_tail_of_pointwise
+#print axioms SomeBounds.Discrepancy.DonskerColoring.mean_hereditary_of_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.hereditary_of_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.hereditary_raw_of_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.hereditary_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.hereditary_raw_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.mean_hereditary_of_pointwise
+#print axioms SomeBounds.Discrepancy.DonskerColoring.hereditary_of_pointwise
+#print axioms SomeBounds.Discrepancy.DonskerColoring.hereditary_raw_of_pointwise
+#print axioms SomeBounds.Discrepancy.DonskerColoring.weighted_mean_tail_of_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.weighted_mean_hereditary_of_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.weighted_hereditary_of_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.weighted_raw_of_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.weighted_hereditary_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.weighted_raw_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.weighted_mean_tail_of_pointwise
+#print axioms SomeBounds.Discrepancy.DonskerColoring.weighted_mean_hereditary_of_pointwise
+#print axioms SomeBounds.Discrepancy.DonskerColoring.weighted_hereditary_of_pointwise
+#print axioms SomeBounds.Discrepancy.DonskerColoring.weighted_raw_of_pointwise
+#print axioms SomeBounds.Discrepancy.DonskerColoring.binary_hereditary_of_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.binary_raw_of_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.binary_hereditary_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.binary_raw_canonical
+#print axioms SomeBounds.Discrepancy.DonskerColoring.binary_hereditary_of_pointwise
+#print axioms SomeBounds.Discrepancy.DonskerColoring.binary_raw_of_pointwise

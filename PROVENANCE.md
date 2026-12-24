@@ -1,29 +1,93 @@
-# Third-Party Sources and Licensing
+# Sources and port history
 
-`SomeBounds` is licensed under the [Apache License 2.0](LICENSE). It incorporates and adapts code from three upstream Lean 4 libraries, each retained with full license and attribution notices.
+SomeBounds requires mathlib and four compatibility packages. Each package selects files at a specific upstream commit, retains the license and credits, and records the Lean 4.36 changes in a separate commit. The original module paths below forward to those packages. The projection and Shapiro corollaries remain in SomeBounds.
 
-Toolchain: Lean 4.36.0 · Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
+The package histories show the selected upstream sources and the changes made for Lean 4.36.
 
-## Statistical Learning Theory in Lean (`SLT`, Apache License 2.0)
+## SLTCompat
 
-- **Upstream:** <https://github.com/YuanheZ/lean-stat-learning-theory> at `d0f506f0a695018265dccb33bcb05e2f5ca1c876`
-- **Authors:** Yuanhe Zhang, Jason D. Lee, Fanghui Liu
-- **Location:** `SomeBounds/Vendor/SLT/`
-- **License:** [Apache 2.0](SomeBounds/Vendor/SLT/LICENSE) (also in `licenses/SLT-LICENSE` and `licenses/Apache-2.0.txt`)
-- **Modifications:** Updated imports and syntax for Lean 4.36.0 / Mathlib `fc4f59e5` and relocated under `SomeBounds.Vendor.SLT.*`. Per Apache 2.0 §4(b), modified files carry header notices and diffs are archived in `SomeBounds/Vendor/SLT/patches/`.
+Yuanhe Zhang, Jason D. Lee and Fanghui Liu, Statistical Learning Theory in Lean. SeparableSpaceSup credits Kei Tsukamoto, Kazumi Kasaura, Naoto Onda, Sho Sonoda and Yuma Mizuno. LevyContinuity credits Thomas Zhu and Rémy Degenne (Lean CLT). Ported the selected modules to Lean 4.36 and mathlib fc4f59e5. Updated imports, lint options, elaboration and proofs where required by the API. Three previously anonymous instances retain their original generated names explicitly. The two additional author groups retain their own file credits.
 
-## Foundations of Machine Learning / `lean-rademacher` (`FoML`, MIT License)
+[Upstream](https://github.com/YuanheZ/lean-stat-learning-theory/tree/d0f506f0a695018265dccb33bcb05e2f5ca1c876) · [Distributed license](licenses/SLTCompat-LICENSE) · [Compatibility commit f6eb4856](https://github.com/somebounds/slt-compat/tree/f6eb4856850cb86328dcb42ceb26b813d780485b)
 
-- **Upstream:** <https://github.com/auto-res/lean-rademacher> at `db9f18714b0b9934553c37db1b41250462dc7faa`
-- **Copyright:** (c) 2025 AutoRes
-- **Location:** `SomeBounds/Vendor/FoML/` and `SomeBounds/EmpiricalProcess/RademacherContraction.lean`
-- **License:** [MIT](licenses/MIT-FoML.txt)
-- **Modifications:** Updated imports and syntax for Lean 4.36.0 / Mathlib `fc4f59e5` and relocated under `SomeBounds.Vendor.FoML.*` and `SomeBounds.EmpiricalProcess.RademacherContraction`.
+- [Chaining.lean](SomeBounds/Vendor/SLT/Chaining.lean) imports SLT.Chaining from [SLT/Chaining.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/Chaining.lean).
+- [ConvergenceL1Subseq.lean](SomeBounds/Vendor/SLT/ConvergenceL1Subseq.lean) imports SLT.ConvergenceL1Subseq from [SLT/ConvergenceL1Subseq.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/ConvergenceL1Subseq.lean).
+- [CoveringNumber.lean](SomeBounds/Vendor/SLT/CoveringNumber.lean) imports SLT.CoveringNumber from [SLT/CoveringNumber.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/CoveringNumber.lean).
+- [Dudley.lean](SomeBounds/Vendor/SLT/Dudley.lean) imports SLT.Dudley from [SLT/Dudley.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/Dudley.lean).
+- [EfronStein.lean](SomeBounds/Vendor/SLT/EfronStein.lean) imports SLT.EfronStein from [SLT/EfronStein.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/EfronStein.lean).
+- [BernoulliLSI.lean](SomeBounds/Vendor/SLT/GaussianLSI/BernoulliLSI.lean) imports SLT.GaussianLSI.BernoulliLSI from [SLT/GaussianLSI/BernoulliLSI.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianLSI/BernoulliLSI.lean).
+- [DualEntApp.lean](SomeBounds/Vendor/SLT/GaussianLSI/DualEntApp.lean) imports SLT.GaussianLSI.DualEntApp from [SLT/GaussianLSI/DualEntApp.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianLSI/DualEntApp.lean).
+- [DualityEntropy.lean](SomeBounds/Vendor/SLT/GaussianLSI/DualityEntropy.lean) imports SLT.GaussianLSI.DualityEntropy from [SLT/GaussianLSI/DualityEntropy.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianLSI/DualityEntropy.lean).
+- [Entropy.lean](SomeBounds/Vendor/SLT/GaussianLSI/Entropy.lean) imports SLT.GaussianLSI.Entropy from [SLT/GaussianLSI/Entropy.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianLSI/Entropy.lean).
+- [OneDimGLSI.lean](SomeBounds/Vendor/SLT/GaussianLSI/OneDimGLSI.lean) imports SLT.GaussianLSI.OneDimGLSI from [SLT/GaussianLSI/OneDimGLSI.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianLSI/OneDimGLSI.lean).
+- [OneDimGLSICompSmo.lean](SomeBounds/Vendor/SLT/GaussianLSI/OneDimGLSICompSmo.lean) imports SLT.GaussianLSI.OneDimGLSICompSmo from [SLT/GaussianLSI/OneDimGLSICompSmo.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianLSI/OneDimGLSICompSmo.lean).
+- [Basic.lean](SomeBounds/Vendor/SLT/GaussianLSI/SubAddEnt/Basic.lean) imports SLT.GaussianLSI.SubAddEnt.Basic from [SLT/GaussianLSI/SubAddEnt/Basic.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianLSI/SubAddEnt/Basic.lean).
+- [Decomposition.lean](SomeBounds/Vendor/SLT/GaussianLSI/SubAddEnt/Decomposition.lean) imports SLT.GaussianLSI.SubAddEnt.Decomposition from [SLT/GaussianLSI/SubAddEnt/Decomposition.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianLSI/SubAddEnt/Decomposition.lean).
+- [Subadditivity.lean](SomeBounds/Vendor/SLT/GaussianLSI/SubAddEnt/Subadditivity.lean) imports SLT.GaussianLSI.SubAddEnt.Subadditivity from [SLT/GaussianLSI/SubAddEnt/Subadditivity.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianLSI/SubAddEnt/Subadditivity.lean).
+- [TensorizedGLSI.lean](SomeBounds/Vendor/SLT/GaussianLSI/TensorizedGLSI.lean) imports SLT.GaussianLSI.TensorizedGLSI from [SLT/GaussianLSI/TensorizedGLSI.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianLSI/TensorizedGLSI.lean).
+- [TwoPoint.lean](SomeBounds/Vendor/SLT/GaussianLSI/TwoPoint.lean) imports SLT.GaussianLSI.TwoPoint from [SLT/GaussianLSI/TwoPoint.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianLSI/TwoPoint.lean).
+- [GaussianLipConcen.lean](SomeBounds/Vendor/SLT/GaussianLipConcen.lean) imports SLT.GaussianLipConcen from [SLT/GaussianLipConcen.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianLipConcen.lean).
+- [GaussianMeasure.lean](SomeBounds/Vendor/SLT/GaussianMeasure.lean) imports SLT.GaussianMeasure from [SLT/GaussianMeasure.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianMeasure.lean).
+- [EfronSteinApp.lean](SomeBounds/Vendor/SLT/GaussianPoincare/EfronSteinApp.lean) imports SLT.GaussianPoincare.EfronSteinApp from [SLT/GaussianPoincare/EfronSteinApp.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianPoincare/EfronSteinApp.lean).
+- [LevyContinuity.lean](SomeBounds/Vendor/SLT/GaussianPoincare/LevyContinuity.lean) imports SLT.GaussianPoincare.LevyContinuity from [SLT/GaussianPoincare/LevyContinuity.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianPoincare/LevyContinuity.lean).
+- [Limit.lean](SomeBounds/Vendor/SLT/GaussianPoincare/Limit.lean) imports SLT.GaussianPoincare.Limit from [SLT/GaussianPoincare/Limit.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianPoincare/Limit.lean).
+- [RademacherApprox.lean](SomeBounds/Vendor/SLT/GaussianPoincare/RademacherApprox.lean) imports SLT.GaussianPoincare.RademacherApprox from [SLT/GaussianPoincare/RademacherApprox.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianPoincare/RademacherApprox.lean).
+- [TaylorBound.lean](SomeBounds/Vendor/SLT/GaussianPoincare/TaylorBound.lean) imports SLT.GaussianPoincare.TaylorBound from [SLT/GaussianPoincare/TaylorBound.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianPoincare/TaylorBound.lean).
+- [Cutoff.lean](SomeBounds/Vendor/SLT/GaussianSobolevDense/Cutoff.lean) imports SLT.GaussianSobolevDense.Cutoff from [SLT/GaussianSobolevDense/Cutoff.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianSobolevDense/Cutoff.lean).
+- [Defs.lean](SomeBounds/Vendor/SLT/GaussianSobolevDense/Defs.lean) imports SLT.GaussianSobolevDense.Defs from [SLT/GaussianSobolevDense/Defs.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianSobolevDense/Defs.lean).
+- [Density.lean](SomeBounds/Vendor/SLT/GaussianSobolevDense/Density.lean) imports SLT.GaussianSobolevDense.Density from [SLT/GaussianSobolevDense/Density.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianSobolevDense/Density.lean).
+- [LipschitzMollification.lean](SomeBounds/Vendor/SLT/GaussianSobolevDense/LipschitzMollification.lean) imports SLT.GaussianSobolevDense.LipschitzMollification from [SLT/GaussianSobolevDense/LipschitzMollification.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianSobolevDense/LipschitzMollification.lean).
+- [Mollification.lean](SomeBounds/Vendor/SLT/GaussianSobolevDense/Mollification.lean) imports SLT.GaussianSobolevDense.Mollification from [SLT/GaussianSobolevDense/Mollification.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/GaussianSobolevDense/Mollification.lean).
+- [HansonWright.lean](SomeBounds/Vendor/SLT/HansonWright.lean) imports SLT.HansonWright from [SLT/HansonWright.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/HansonWright.lean).
+- [LipschitzProperty.lean](SomeBounds/Vendor/SLT/LipschitzProperty.lean) imports SLT.LipschitzProperty from [SLT/LipschitzProperty.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/LipschitzProperty.lean).
+- [Basic.lean](SomeBounds/Vendor/SLT/MatrixInfra/Basic.lean) imports SLT.MatrixInfra.Basic from [SLT/MatrixInfra/Basic.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/MatrixInfra/Basic.lean).
+- [CourantFischer.lean](SomeBounds/Vendor/SLT/MatrixInfra/CourantFischer.lean) imports SLT.MatrixInfra.CourantFischer from [SLT/MatrixInfra/CourantFischer.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/MatrixInfra/CourantFischer.lean).
+- [MatCalc.lean](SomeBounds/Vendor/SLT/MatrixInfra/MatCalc.lean) imports SLT.MatrixInfra.MatCalc from [SLT/MatrixInfra/MatCalc.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/MatrixInfra/MatCalc.lean).
+- [MeasureInfrastructure.lean](SomeBounds/Vendor/SLT/MeasureInfrastructure.lean) imports SLT.MeasureInfrastructure from [SLT/MeasureInfrastructure.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/MeasureInfrastructure.lean).
+- [MetricEntropy.lean](SomeBounds/Vendor/SLT/MetricEntropy.lean) imports SLT.MetricEntropy from [SLT/MetricEntropy.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/MetricEntropy.lean).
+- [Lieb.lean](SomeBounds/Vendor/SLT/RMT/Lieb.lean) imports SLT.RMT.Lieb from [SLT/RMT/Lieb.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/RMT/Lieb.lean).
+- [MatBern.lean](SomeBounds/Vendor/SLT/RMT/MatBern.lean) imports SLT.RMT.MatBern from [SLT/RMT/MatBern.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/RMT/MatBern.lean).
+- [SeparableSpaceSup.lean](SomeBounds/Vendor/SLT/SeparableSpaceSup.lean) imports SLT.SeparableSpaceSup from [SLT/SeparableSpaceSup.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/SeparableSpaceSup.lean).
+- [SubGaussian.lean](SomeBounds/Vendor/SLT/SubGaussian.lean) imports SLT.SubGaussian from [SLT/SubGaussian.lean](https://github.com/YuanheZ/lean-stat-learning-theory/blob/d0f506f0a695018265dccb33bcb05e2f5ca1c876/SLT/SubGaussian.lean).
 
-## Measurable Projection & Choquet Capacitability (Apache License 2.0)
+## AutoResCompat
 
-- **Upstream:** <https://github.com/Zetetic-Dhruv/formal-learning-theory-kernel> (`FLT_Proofs/PureMath/{ChoquetCapacity,AnalyticMeasurability}`) at `cdc4fc3df3d4f9487c7f91872487a8eff120d188`
-- **Copyright:** (c) 2026 Dhruv Gupta
-- **Location:** `SomeBounds/Analysis/MeasurableProjection.lean`
-- **License:** [Apache 2.0](licenses/Apache-2.0.txt)
-- **Modifications:** Ported to Lean 4.36.0 / Mathlib `fc4f59e5`, extended with measurable projection on complete finite measure spaces and Shapiro measurable-infimum corollaries.
+AutoRes, lean-rademacher. Copyright (c) 2025 AutoRes. Ported four Gaussian and comparison modules to Lean 4.36 and mathlib fc4f59e5. Removed the blueprint dependency, updated HasLaw and differentiation arguments, and combined the one-sided contraction excerpts into a single namespace.
+
+[Upstream](https://github.com/auto-res/lean-rademacher/tree/db9f18714b0b9934553c37db1b41250462dc7faa) · [Distributed license](licenses/AutoResCompat-LICENSE) · [Compatibility commit 55733636](https://github.com/somebounds/autores-compat/tree/557336364ecb1071d94d18facc165e601679fc8f)
+
+- [GaussianIntegrationByParts.lean](SomeBounds/Vendor/FoML/ToMathlib/GaussianIntegrationByParts.lean) imports FoML.ToMathlib.GaussianIntegrationByParts from [FoML/ToMathlib/GaussianIntegrationByParts.lean](https://github.com/auto-res/lean-rademacher/blob/db9f18714b0b9934553c37db1b41250462dc7faa/FoML/ToMathlib/GaussianIntegrationByParts.lean).
+- [GaussianPi.lean](SomeBounds/Vendor/FoML/ToMathlib/GaussianPi.lean) imports FoML.ToMathlib.GaussianPi from [FoML/ToMathlib/GaussianPi.lean](https://github.com/auto-res/lean-rademacher/blob/db9f18714b0b9934553c37db1b41250462dc7faa/FoML/ToMathlib/GaussianPi.lean).
+- [LogSumExp.lean](SomeBounds/Vendor/FoML/ToMathlib/LogSumExp.lean) imports FoML.ToMathlib.LogSumExp from [FoML/ToMathlib/LogSumExp.lean](https://github.com/auto-res/lean-rademacher/blob/db9f18714b0b9934553c37db1b41250462dc7faa/FoML/ToMathlib/LogSumExp.lean).
+- [SudakovFernique.lean](SomeBounds/Vendor/FoML/ToMathlib/SudakovFernique.lean) imports FoML.ToMathlib.SudakovFernique from [FoML/ToMathlib/SudakovFernique.lean](https://github.com/auto-res/lean-rademacher/blob/db9f18714b0b9934553c37db1b41250462dc7faa/FoML/ToMathlib/SudakovFernique.lean).
+- [RademacherContraction.lean](SomeBounds/EmpiricalProcess/RademacherContraction.lean) imports FoML.Compatibility.RademacherContraction from [FoML/Defs.lean](https://github.com/auto-res/lean-rademacher/blob/db9f18714b0b9934553c37db1b41250462dc7faa/FoML/Defs.lean), [FoML/Rademacher/Symmetrization.lean](https://github.com/auto-res/lean-rademacher/blob/db9f18714b0b9934553c37db1b41250462dc7faa/FoML/Rademacher/Symmetrization.lean), [FoML/Learning/Contraction.lean](https://github.com/auto-res/lean-rademacher/blob/db9f18714b0b9934553c37db1b41250462dc7faa/FoML/Learning/Contraction.lean), [FoML/ToFoML/Contraction.lean](https://github.com/auto-res/lean-rademacher/blob/db9f18714b0b9934553c37db1b41250462dc7faa/FoML/ToFoML/Contraction.lean).
+
+## FLTCompat
+
+Dhruv Gupta (2026), Formal Learning Theory Kernel: Lean4 Formalization of the Fundamental Theorem of Statistical Learning. Combined the Choquet and analytic-measurability modules, updated imports and proof steps for Lean 4.36, and used ae_eq_set. See LICENSE for the exact upstream terms and appended citation request.
+
+[Upstream](https://github.com/Zetetic-Dhruv/formal-learning-theory-kernel/tree/cdc4fc3df3d4f9487c7f91872487a8eff120d188) · [Distributed license](licenses/FLTCompat-LICENSE) · [Compatibility commit 69efbb0d](https://github.com/somebounds/flt-compat/tree/69efbb0dfcbe5d72d8bf905ab58efc417a08abeb)
+
+- [MeasurableProjection.lean](SomeBounds/Analysis/MeasurableProjection.lean) imports FLTCompat.AnalyticMeasurability from [FLT_Proofs/PureMath/ChoquetCapacity.lean](https://github.com/Zetetic-Dhruv/formal-learning-theory-kernel/blob/cdc4fc3df3d4f9487c7f91872487a8eff120d188/FLT_Proofs/PureMath/ChoquetCapacity.lean), [FLT_Proofs/PureMath/AnalyticMeasurability.lean](https://github.com/Zetetic-Dhruv/formal-learning-theory-kernel/blob/cdc4fc3df3d4f9487c7f91872487a8eff120d188/FLT_Proofs/PureMath/AnalyticMeasurability.lean).
+
+## StatLeanCompat
+
+StatLean Contributors (2026), Lindeberg–Feller and Taylor estimates. Ported the Taylor, truncation and product estimates to Lean 4.36 for probability spaces that can vary by row. The proof uses mathlib factorization and Lévy convergence. Both pinned sources expressly state Apache 2.0. The pinned tree omits the referenced license file, so LICENSE supplies the standard Apache 2.0 text.
+
+[Upstream](https://github.com/statopia/statlean4/tree/dd2c4bbc72b7c643e62985d77c84755b31aec9f5) · [Distributed license](licenses/StatLeanCompat-LICENSE) · [Compatibility commit 710ee7dd](https://github.com/somebounds/statlean-compat/tree/710ee7ddf8d7f860fd5354ed92f42e14364ab7c3)
+
+- [IndependentArrayCLT.lean](SomeBounds/LimitTheorems/IndependentArrayCLT.lean) imports StatLeanCompat.IndependentArrayCLT from [Statlean/LimitTheorems/LindebergFeller.lean](https://github.com/statopia/statlean4/blob/dd2c4bbc72b7c643e62985d77c84755b31aec9f5/Statlean/LimitTheorems/LindebergFeller.lean), [Statlean/CharFun/Taylor.lean](https://github.com/statopia/statlean4/blob/dd2c4bbc72b7c643e62985d77c84755b31aec9f5/Statlean/CharFun/Taylor.lean).
+
+## Other attributions
+
+[Mathlib](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842) is a pinned dependency. [InferenceSlutsky](SomeBounds/Inference/InferenceSlutsky.lean) adapts [Rémy Degenne’s proof](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/ConvergenceInDistribution.lean#L191) to probability spaces that vary by row. See the [mathlib license](licenses/Mathlib-LICENSE).
+
+The StatLean port covers IndependentArrayCLT. The following files retain earlier notices crediting StatLean Contributors. The notices alone do not establish which proofs came from StatLean.
+
+InferenceConditional, InferenceCoverage, InferenceLindeberg, InferenceMultiplier, InferencePoisson, InferenceSlutsky, InferenceVariance, MartingaleBounds, MartingaleCLT, MartingaleCharFun, MartingaleMcLeish, MartingaleMcLeishRow, MartingaleOrthogonal, MartingalePredictable, MartingaleProduct, MartingaleQV, MartingaleSelfNormalized, ReaderMeasures, ReaderPanels, ReaderProbability.
+
+## Sources for the statistical arguments
+
+- The two-row walk and hereditary coloring in Discrepancy follow the rounding supplement of David A. Hirshberg and José R. Zubizarreta, *The Balancing Act in Causal Inference, Part II: Matching and Selective Outcome Follow-Up*.
+- The sparse-blocks argument and centered Gram bounds follow the appendix of David Hirshberg and Sylvia Klosin, *Synthetic Difference-in-Differences with Covariates*.
+- The first example in [ConsumerTests](SomeBounds/Decoupling/Examples/ConsumerTests.lean) applies Lemma G.3 of David A. Hirshberg, Arian Maleki and José R. Zubizarreta, *Own-Observation Bias in Balancing Weights*. The third example treats the off-diagonal quadratic term in David A. Hirshberg and Sylvia Klosin, *Inference for Synthetic Control: Separating Estimation from Identification*.

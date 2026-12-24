@@ -1,3 +1,6 @@
+/- Earlier StatLean Contributors notice retained below.
+See PROVENANCE.md for attribution.
+SomeBounds updated the module layout for Lean 4.36. -/
 /-
 Copyright (c) 2026 StatLean Contributors. All rights reserved.
 Released under the Apache License, Version 2.0.

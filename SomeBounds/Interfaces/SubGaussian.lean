@@ -4,12 +4,17 @@ import SomeBounds.EmpiricalProcess.MultiplierProcess
 import SomeBounds.Matrix.QuadraticDecoupling
 import SomeBounds.Concentration.MartingaleConcentration
 import SomeBounds.Chaining.FiniteDudley
+import SomeBounds.Chaining.DirksenMoments
 import SomeBounds.Concentration.Hoeffding
 
 /-! # Sub-Gaussian variables, increments and rows
 
 The scalar parameter is a variance proxy. The process parameter and SLT's
-MGF ψ₂ parameter are scales. The two row APIs instead use an Orlicz bound. -/
+`HasSubGaussianPsi2Bound` are MGF-based scales (with `K > 0`). By contrast,
+`GenericChaining.HasPsi2Bound` (used in the chaining and row APIs) is the
+exponential-square Orlicz condition `∫ exp ((X / L)²) ≤ 2` (with `L = 0 → X = 0` a.s.).
+The `OrliczConversions` section below exposes the two-way conversions between
+`GenericChaining.HasPsi2Bound` and `HasSubgaussianMGF` / `IsSubGaussian`. -/
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Real
@@ -244,4 +249,45 @@ theorem toMartingale_subgaussian_robbins (hM : Martingale M ℱ P) (h₀ : M 0 =
   subgaussian_robbins hM h₀ (fun k => (h k).integrable_exp_mul) h.bound hρ hα
 
 end Martingales
+
+section OrliczConversions
+variable [IsProbabilityMeasure P]
+
+/-- Forward conversion from the Orlicz exponential-square condition
+`GenericChaining.HasPsi2Bound P X L` (requiring measurability and zero mean) to
+Mathlib's `HasSubgaussianMGF` with variance proxy `9 * L ^ 2`. -/
+theorem mgf_of_psi2 {L : ℝ} (hm : Measurable X) (hz : ∫ ω, X ω ∂P = 0)
+    (h : GenericChaining.HasPsi2Bound P X L) :
+    HasSubgaussianMGF X ⟨9 * L ^ 2, by positivity⟩ P :=
+  DirksenMoments.mgf_of_psi hm hz h
+
+/-- Same forward conversion into `SomeBounds.SubGaussian.IsSubGaussian` with variance proxy
+`9 * L ^ 2`. -/
+theorem isSubGaussian_of_psi2 {L : ℝ} (hm : Measurable X) (hz : ∫ ω, X ω ∂P = 0)
+    (h : GenericChaining.HasPsi2Bound P X L) :
+    IsSubGaussian P X (9 * L ^ 2) :=
+  ofMGF_eq (mgf_of_psi2 hm hz h) rfl
+
+/-- Converse from `HasSubgaussianMGF` (proxy `c ≤ 9 * L ^ 2`, allowing `L = 0`) to
+`GenericChaining.HasPsi2Bound` at Orlicz scale `12 * L`. -/
+theorem psi2_of_mgf {L : ℝ} {c : ℝ≥0} (h : HasSubgaussianMGF X c P)
+    (hL : 0 ≤ L) (hc : (c : ℝ) ≤ 9 * L ^ 2) :
+    GenericChaining.HasPsi2Bound P X (12 * L) :=
+  DirksenMoments.psi_of_mgf h hL hc
+
+/-- Positive-scale converse from `HasSubgaussianMGF` (proxy `c ≤ 9 * M ^ 2`, `0 < M`) to
+`GenericChaining.HasPsi2Bound` at Orlicz scale `12 * M`. -/
+theorem psi2_of_mgf_pos {M : ℝ} {c : ℝ≥0} (h : HasSubgaussianMGF X c P)
+    (hM : 0 < M) (hc : (c : ℝ) ≤ 9 * M ^ 2) :
+    GenericChaining.HasPsi2Bound P X (12 * M) :=
+  DirksenMoments.psi_of_mgf_pos h hM hc
+
+/-- Converse from `SomeBounds.SubGaussian.IsSubGaussian` (variance proxy `v ≤ 9 * L ^ 2`) to
+`GenericChaining.HasPsi2Bound` at Orlicz scale `12 * L`. -/
+theorem psi2_of_isSubGaussian {L : ℝ} (h : IsSubGaussian P X v)
+    (hL : 0 ≤ L) (hv : v ≤ 9 * L ^ 2) :
+    GenericChaining.HasPsi2Bound P X (12 * L) :=
+  psi2_of_mgf (toMGF h) hL hv
+
+end OrliczConversions
 end SomeBounds.SubGaussian

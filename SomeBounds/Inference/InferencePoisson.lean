@@ -1,10 +1,13 @@
+/- Earlier StatLean Contributors notice retained below.
+See PROVENANCE.md for attribution.
+SomeBounds updated the module layout for Lean 4.36. -/
 /-
 Copyright (c) 2026 StatLean Contributors. All rights reserved.
 Released under the Apache License, Version 2.0.
 
 `poisson_moments` is `PanelRevision.Section3LinearPoissonCount.multiplierMoments`
-from idiosyncratic-randomization-canonical commit 19b13d82
-(verification/s66-physical-corollary-d4718001/lean/Section3LinearPoissonCount.lean),
+from the Poisson count argument in Section 3
+of the idiosyncratic randomization paper,
 copied verbatim apart from its name; it uses Mathlib only.
 -/
 module

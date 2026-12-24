@@ -1,4 +1,4 @@
-import SomeBounds.Chaining.GenericChaining.Partition
+import SomeBounds.Chaining.GenericChaining.AdmissibleChain
 
 /-!
 # Upper tail along an admissible chain
@@ -9,7 +9,8 @@ the anchor. Start the path at the first level whose weight reaches u.
 -/
 
 noncomputable section
-open MeasureTheory Finset Real
+open MeasureTheory Finset
+open Real (exp exp_pos exp_neg exp_le_exp exp_log exp_add log log_pow log_two_lt_d9 log_two_gt_d9)
 open scoped Classical
 namespace GenericChaining
 
@@ -74,7 +75,7 @@ private theorem level_budget (n : ℕ) (hu : 0 ≤ u) :
   refine le_trans (mul_le_mul_of_nonneg_left hle (by positivity)) ?_
   linarith
 
-private theorem geometric_budget (N : ℕ) : ∑ n ∈ range N, (1/2 : ℝ)^(n+1) ≤ 1 := by
+theorem geometric_budget (N : ℕ) : ∑ n ∈ range N, (1/2 : ℝ)^(n+1) ≤ 1 := by
   have h (k : ℕ) : ∑ n ∈ range k, (1/2 : ℝ)^(n+1) = 1 - (1/2 : ℝ)^k := by
     induction k with
     | zero => simp
@@ -82,35 +83,35 @@ private theorem geometric_budget (N : ℕ) : ∑ n ∈ range N, (1/2 : ℝ)^(n+1
   rw [h]
   exact sub_le_self _ (by positivity)
 
-variable {E : Type*} [PseudoMetricSpace E] {T : Finset E} {p : ℕ → E → E}
+variable {E : Type*} [PseudoMetricSpace E] {T : Finset E} {π : ℕ → E → E}
 
-private def edges (T : Finset E) (p : ℕ → E → E) (a : E) (n : ℕ) :=
-  T.image (p n) ×ˢ insert a (T.image (p (n+1)))
+private def edges (T : Finset E) (π : ℕ → E → E) (a : E) (n : ℕ) :=
+  T.image (π n) ×ˢ insert a (T.image (π (n+1)))
 
-private def bad (T : Finset E) (p : ℕ → E → E) (a : E) (Z : E → Ω → ℝ)
+private def bad (T : Finset E) (π : ℕ → E → E) (a : E) (Z : E → Ω → ℝ)
     (L u : ℝ) (n : ℕ) : Set Ω :=
-  ⋃ e ∈ edges T p a n, {ω | (u + 3 * weight n) * (L * dist e.1 e.2) <
+  ⋃ e ∈ edges T π a n, {ω | (u + 3 * weight n) * (L * dist e.1 e.2) <
     |Z e.1 ω - Z e.2 ω|}
 
-private theorem bad_le (hp : Admissible T p) {a : E} (ha : a ∈ T) {Z : E → Ω → ℝ}
+private theorem bad_le (hπ : Admissible T π) {a : E} (ha : a ∈ T) {Z : E → Ω → ℝ}
     (hZ : ∀ x ∈ T, ∀ y ∈ T,
       HasPsi2Bound P (fun ω => Z x ω - Z y ω) (L * dist x y))
     (hu : 0 ≤ u) (n : ℕ) :
-    P.real (bad T p a Z L u n) ≤ 2 * exp (-u^2) * (1/2 : ℝ)^(n+1) := by
-  have hc : (edges T p a n).card ≤ capacity n ^ 4 := by
+    P.real (bad T π a Z L u n) ≤ 2 * exp (-u^2) * (1/2 : ℝ)^(n+1) := by
+  have hc : (edges T π a n).card ≤ capacity n ^ 4 := by
     rw [edges, card_product]
-    have h := (card_insert_le a (T.image (p (n+1)))).trans (Nat.add_le_add_right (hp.size _) 1)
+    have h := (card_insert_le a (T.image (π (n+1)))).trans (Nat.add_le_add_right (hπ.size _) 1)
     rw [capacity_succ] at h
-    refine (Nat.mul_le_mul (hp.size _) h).trans ?_
+    refine (Nat.mul_le_mul (hπ.size _) h).trans ?_
     have hb := two_le_capacity n
     calc
       _ ≤ capacity n * (capacity n * (capacity n * capacity n)) := by
         apply Nat.mul_le_mul_left
         nlinarith [Nat.mul_le_mul_right (capacity n * capacity n) hb]
       _ = _ := by ring
-  have hm {x i} (hx : x ∈ T.image (p i)) : x ∈ T := by
+  have hm {x i} (hx : x ∈ T.image (π i)) : x ∈ T := by
     obtain ⟨y, hy, rfl⟩ := mem_image.mp hx
-    exact hp.mem i y hy
+    exact hπ.mem i y hy
   unfold bad
   refine (measureReal_biUnion_finset_le _ _).trans (le_trans ?_ (level_budget n hu))
   refine (sum_le_card_nsmul _ _ (2 * exp (-(u + 3 * weight n)^2)) ?_).trans ?_
@@ -124,7 +125,7 @@ private theorem bad_le (hp : Admissible T p) {a : E} (ha : a ∈ T) {Z : E → �
   · rw [nsmul_eq_mul]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast hc) (by positivity)
 
-private theorem start_level (hu : 1/2 ≤ u) : ∃ k, u ≤ weight k ∧ weight k ≤ 2*u := by
+theorem start_level (hu : 1/2 ≤ u) : ∃ k, u ≤ weight k ∧ weight k ≤ 2*u := by
   have hex : ∃ n, u ≤ weight n := by
     obtain ⟨n, hn⟩ := exists_nat_gt (u ^ 2)
     have hpow : (n : ℝ) < 2^n := by exact_mod_cast (Nat.lt_two_pow_self (n := n))
@@ -138,52 +139,52 @@ private theorem start_level (hu : 1/2 ≤ u) : ∃ k, u ≤ weight k ∧ weight 
 
 /- Each link costs at most the sum of the distances from its endpoints
 to x. The two successive partial sums count those two contributions. -/
-private theorem follow (hp : Admissible T p) (hc : costLE T p B)
+private theorem follow (hπ : Admissible T π) (hc : costLE T π B)
     {a : E} (hL : 0 ≤ L) (hu : 0 ≤ u)
     (hd : ∀ y ∈ T, dist y a ≤ D) (Z : E → ℝ) {x : E} (hx : x ∈ T)
     {k N : ℕ} (hk : u ≤ weight k) (hk' : weight k ≤ 2*u) (hkN : k ≤ N)
-    (hend : p N x = x)
-    (good : ∀ n ≤ N, ∀ e ∈ edges T p a n, |Z e.1 - Z e.2| ≤
+    (hend : π N x = x)
+    (good : ∀ n ≤ N, ∀ e ∈ edges T π a n, |Z e.1 - Z e.2| ≤
       (u + 3 * weight n) * (L * dist e.1 e.2)) :
     |Z x - Z a| ≤ 7*u*(L*D) + 8*L*B := by
-  let C (n : ℕ) := ∑ i ∈ range n, weight i * dist x (p i x)
+  let C (n : ℕ) := ∑ i ∈ range n, weight i * dist x (π i x)
   have cp (n : ℕ) : 0 ≤ C n :=
     sum_nonneg fun i _ => mul_nonneg (weight_pos i).le dist_nonneg
-  have cs (n : ℕ) : C (n+1) = C n + weight n * dist x (p n x) := sum_range_succ _ _
+  have cs (n : ℕ) : C (n+1) = C n + weight n * dist x (π n x) := sum_range_succ _ _
   have h (n : ℕ) (hkn : k ≤ n) (hnN : n ≤ N) :
-      u ≤ weight n ∧ |Z (p n x) - Z a| ≤ 7*u*(L*D) + 4*L*(C n + C (n+1)) := by
+      u ≤ weight n ∧ |Z (π n x) - Z a| ≤ 7*u*(L*D) + 4*L*(C n + C (n+1)) := by
     induction n, hkn using Nat.le_induction with
     | base =>
       refine ⟨hk, ?_⟩
-      have he := good k hkN (p k x, a)
+      have he := good k hkN (π k x, a)
         (mem_product.mpr ⟨mem_image_of_mem _ hx, mem_insert_self _ _⟩)
       refine he.trans (le_trans ?_ (le_add_of_nonneg_right
         (mul_nonneg (by positivity : 0 ≤ 4*L) (add_nonneg (cp k) (cp (k+1))))))
-      exact mul_le_mul (by linarith) (mul_le_mul_of_nonneg_left (hd _ (hp.mem k x hx)) hL)
+      exact mul_le_mul (by linarith) (mul_le_mul_of_nonneg_left (hd _ (hπ.mem k x hx)) hL)
         (mul_nonneg hL dist_nonneg) (by positivity)
     | succ n _ ih =>
       obtain ⟨hun, ih'⟩ := ih (by omega)
       have hw : weight n ≤ weight (n+1) := by linarith [(weight_step n).1]
       refine ⟨hun.trans hw, ?_⟩
-      have he : |Z (p n x) - Z (p (n+1) x)| ≤
-          (u + 3 * weight n) * (L * dist (p n x) (p (n+1) x)) :=
-        good n (by omega) (p n x, p (n+1) x)
+      have he : |Z (π n x) - Z (π (n+1) x)| ≤
+          (u + 3 * weight n) * (L * dist (π n x) (π (n+1) x)) :=
+        good n (by omega) (π n x, π (n+1) x)
           (mem_product.mpr ⟨mem_image_of_mem _ hx, mem_insert_of_mem (mem_image_of_mem _ hx)⟩)
-      have hd' : weight n * dist (p n x) (p (n+1) x) ≤ C (n+2) - C n := by
-        have ht := dist_triangle (p n x) x (p (n+1) x)
-        rw [dist_comm (p n x) x] at ht
+      have hd' : weight n * dist (π n x) (π (n+1) x) ≤ C (n+2) - C n := by
+        have ht := dist_triangle (π n x) x (π (n+1) x)
+        rw [dist_comm (π n x) x] at ht
         rw [cs (n+1), cs n]
         linarith [mul_le_mul_of_nonneg_left ht (weight_pos n).le,
-          mul_le_mul_of_nonneg_right hw (dist_nonneg (x := x) (y := p (n+1) x))]
-      have hinc : |Z (p n x) - Z (p (n+1) x)| ≤ 4*L*(C (n+2) - C n) := by
+          mul_le_mul_of_nonneg_right hw (dist_nonneg (x := x) (y := π (n+1) x))]
+      have hinc : |Z (π n x) - Z (π (n+1) x)| ≤ 4*L*(C (n+2) - C n) := by
         refine he.trans ?_
         calc
-          _ ≤ 4 * weight n * (L * dist (p n x) (p (n+1) x)) :=
+          _ ≤ 4 * weight n * (L * dist (π n x) (π (n+1) x)) :=
             mul_le_mul_of_nonneg_right (by linarith) (mul_nonneg hL dist_nonneg)
-          _ = 4 * L * (weight n * dist (p n x) (p (n+1) x)) := by ring
+          _ = 4 * L * (weight n * dist (π n x) (π (n+1) x)) := by ring
           _ ≤ _ := mul_le_mul_of_nonneg_left hd' (by positivity)
-      have ht := abs_sub_le (Z (p (n+1) x)) (Z (p n x)) (Z a)
-      rw [abs_sub_comm (Z (p (n+1) x)) (Z (p n x))] at ht
+      have ht := abs_sub_le (Z (π (n+1) x)) (Z (π n x)) (Z a)
+      rw [abs_sub_comm (Z (π (n+1) x)) (Z (π n x))] at ht
       linarith
   have hh := (h N hkN le_rfl).2
   rw [hend] at hh
@@ -192,7 +193,7 @@ private theorem follow (hp : Admissible T p) (hc : costLE T p B)
 
 /-- The tail bound on a finite pseudometric space. The scale D only
 needs to bound distances from the anchor. -/
-theorem chaining_tail (hp : Admissible T p) (hc : costLE T p B) {a : E} (ha : a ∈ T)
+theorem chaining_tail (hπ : Admissible T π) (hc : costLE T π B) {a : E} (ha : a ∈ T)
     (hL : 0 ≤ L) (hd : ∀ y ∈ T, dist y a ≤ D) (Z : E → Ω → ℝ)
     (hZ : ∀ x ∈ T, ∀ y ∈ T,
       HasPsi2Bound P (fun ω => Z x ω - Z y ω) (L * dist x y))
@@ -203,20 +204,20 @@ theorem chaining_tail (hp : Admissible T p) (hc : costLE T p B) {a : E} (ha : a 
     rw [exp_neg, ← div_eq_mul_inv, le_div_iff₀ (exp_pos _), one_mul]
     exact (exp_le_exp.mpr hs).trans_eq (exp_log (by norm_num : (0 : ℝ) < 2))
   obtain ⟨k, hk, hk'⟩ := start_level (u := u) (by nlinarith [log_two_gt_d9])
-  obtain ⟨M, hm⟩ := hp.exact_from
+  obtain ⟨M, hm⟩ := hπ.exact_from
   let N := max k M
-  let A := bad T p a Z L u
+  let A := bad T π a Z L u
   have hsub : {ω | ∃ x ∈ T, 7*u*(L*D) + 8*L*B < |Z x ω - Z a ω|} ⊆
       ⋃ i ∈ range (N+1), A i := by
     rintro ω ⟨x, hx, he⟩
     by_contra hn
-    refine he.not_ge (follow hp hc hL hu hd (fun t => Z t ω) hx hk hk'
+    refine he.not_ge (follow hπ hc hL hu hd (fun t => Z t ω) hx hk hk'
       (le_max_left _ M) (hm N (le_max_right _ _) _ hx) ?_)
     intro n hnN e hem
     exact le_of_not_gt fun ht => hn (Set.mem_iUnion₂.mpr
       ⟨n, mem_range.mpr (Nat.lt_succ_of_le hnN), Set.mem_iUnion₂.mpr ⟨e, hem, ht⟩⟩)
   refine (measureReal_mono hsub (measure_ne_top P _)).trans ((measureReal_biUnion_finset_le _ A).trans ?_)
-  refine (sum_le_sum (fun n _ => bad_le hp ha hZ hu n)).trans ?_
+  refine (sum_le_sum (fun n _ => bad_le hπ ha hZ hu n)).trans ?_
   rw [← mul_sum]
   exact mul_le_of_le_one_right (by positivity) (geometric_budget _)
 

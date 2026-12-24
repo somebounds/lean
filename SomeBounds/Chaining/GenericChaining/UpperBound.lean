@@ -10,7 +10,8 @@ Then exhaust a dense sequence. Only the sample paths need be continuous.
 -/
 
 noncomputable section
-open MeasureTheory Finset Real TopologicalSpace
+open MeasureTheory Finset TopologicalSpace
+open Real (exp)
 open scoped Classical RealInnerProductSpace
 namespace GenericChaining
 
@@ -61,7 +62,7 @@ theorem genericChaining_finite (F : Finset ι) (Z : ι → Ω → ℝ) (y : ι �
     obtain ⟨t, ht, rfl⟩ := mem_image.mp hx
     rw [dist_eq_norm]
     exact hd t ht
-  obtain ⟨p, hp, hc⟩ := majorizingChain (T := S) ⟨_, hn⟩
+  obtain ⟨π, hπ, hc⟩ := majorizingChain (T := S) ⟨_, hn⟩
   have hW := gaussWidth_mono (show (S : Set (V d)).Nonempty from ⟨_, hn⟩) hs hT
   have hw := gaussWidth_nonneg ⟨_, hy _ ha⟩ hT
   have hB : 7*u*(L*D) + 8*L*(majorizingConstant * gaussWidth (S : Set (V d))) ≤
@@ -70,7 +71,7 @@ theorem genericChaining_finite (F : Finset ι) (Z : ι → Ω → ℝ) (y : ι �
     unfold C_gc
     linarith [mul_le_mul_of_nonneg_left hW (show 0 ≤ L * majorizingConstant by positivity),
       mul_nonneg hL hw, show 0 ≤ L * majorizingConstant * u * D by positivity]
-  refine le_trans ?_ (chaining_tail hp hc hn hL hdist X hX hu)
+  refine le_trans ?_ (chaining_tail hπ hc hn hL hdist X hX hu)
   apply ENNReal.toReal_mono (measure_ne_top P _)
   apply measure_mono_ae
   filter_upwards [hagree] with ω hω

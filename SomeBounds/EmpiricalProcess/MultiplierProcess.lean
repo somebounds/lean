@@ -16,7 +16,7 @@ the projections to control. We can therefore use the separable chaining
 theorem directly, including when the covariance is singular.
 
 The scalar Taylor estimate and the conversion from tails to exponential
-moments follow the corresponding private lemmas in `MatrixDeviation`.
+moments reuse the shared lemmas in `MatrixDeviation`.
 -/
 
 noncomputable section
@@ -87,34 +87,6 @@ private lemma first_moment {W : Ω → ℝ} (hm : Measurable W)
 
 /-! ### Bernstein's inequality for the centered sum -/
 
-/-- The quadratic Taylor remainder is integrable under one exponential moment. -/
-private lemma exp_remainder (w l : ℝ) (hl : |l| ≤ 1 / 2) :
-    exp (l * w) ≤ 1 + l * w + 8 * l ^ 2 * exp |w| := by
-  have ht (x : ℝ) : |exp x - (1 + x)| ≤ x ^ 2 * exp |x| := by
-    have h := Complex.norm_exp_sub_sum_le_norm_mul_exp (x : ℂ) 2
-    rw [Finset.sum_range_succ, Finset.sum_range_one] at h
-    simp only [pow_zero, Nat.factorial_zero, Nat.cast_one, div_one, pow_one,
-      Nat.factorial_one] at h
-    rw [← Complex.ofReal_exp, ← Complex.ofReal_one, ← Complex.ofReal_add,
-      ← Complex.ofReal_sub, Complex.norm_real, Complex.norm_real,
-      Real.norm_eq_abs, Real.norm_eq_abs, sq_abs] at h
-    exact h
-  have hw : w ^ 2 ≤ 8 * exp (|w| / 2) := by
-    have h := pow_div_factorial_le_exp (|w| / 2) (by positivity) 2
-    norm_num [Nat.factorial, div_pow, sq_abs] at h
-    linarith
-  have hlw : |l * w| ≤ |w| / 2 := by
-    rw [abs_mul]
-    linarith [mul_le_mul_of_nonneg_right hl (abs_nonneg w)]
-  rw [← sub_le_iff_le_add']
-  refine (le_abs_self _).trans ((ht _).trans ?_)
-  calc
-    _ = l ^ 2 * w ^ 2 * exp |l * w| := by rw [mul_pow]
-    _ ≤ l ^ 2 * (8 * exp (|w| / 2)) * exp (|w| / 2) := by gcongr
-    _ = _ := by
-      rw [mul_assoc, mul_assoc, ← exp_add, add_halves]
-      ring
-
 private def center (P : Measure Ω) (W : Ω → ℝ) (ω : Ω) : ℝ :=
   W ω - ∫ ω', W ω' ∂P
 
@@ -136,7 +108,7 @@ private lemma centered_cgf {W : Ω → ℝ} (hm : Measurable W)
     exact hil.div_const _
   have hlin : Integrable (fun ω ↦ 1 + l * W ω) P := (integrable_const _).add (hw.const_mul l)
   have hb : mgf W P l ≤ ∫ ω, 1 + l * W ω + 8 * l ^ 2 * exp |W ω| ∂P :=
-    integral_mono hil (hlin.add (hi.const_mul _)) (fun ω ↦ exp_remainder (W ω) l hl)
+    integral_mono hil (hlin.add (hi.const_mul _)) (fun ω ↦ MatrixDeviation.exp_remainder (W ω) l hl)
   rw [integral_add hlin (hi.const_mul (8 * l ^ 2)),
     integral_add (integrable_const _) (hw.const_mul l), integral_const_mul, integral_const_mul,
     integral_const, probReal_univ, one_smul] at hb
@@ -270,56 +242,6 @@ private lemma truncated_tail {X Y : Fin n → Ω → ℝ}
     exact lt_of_not_ge fun hY ↦ (large_bound (fun i ↦ X i ω) (fun i ↦ Y i ω)
       (fun i ↦ ∫ z, W i z ∂P) hmW hω h hY).not_gt hs
 
-/-- Integrating the tail of `(X/L)²` against `exp` costs at most
-`∫₀^∞ 8 exp(-8t) dt = 1` in addition to the constant term. -/
-private lemma psi2_of_tail {X : Ω → ℝ} {L : ℝ} (hL : 0 < L) (hm : Measurable X)
-    (h : ∀ t : ℝ, 0 ≤ t → P.real {ω | L * t < |X ω|} ≤ 8 * exp (-9 * t ^ 2)) :
-    HasPsi2Bound P X L := by
-  let f (ω : Ω) := (X ω / L) ^ 2
-  have hf : Measurable f := by unfold f; fun_prop
-  have hn : 0 ≤ᵐ[P] f := .of_forall fun ω => sq_nonneg _
-  have hl := lintegral_comp_eq_lintegral_meas_lt_mul (g := exp) P hn hf.aemeasurable
-    (fun t _ => continuous_exp.intervalIntegrable _ _) (.of_forall fun t => (exp_pos _).le)
-  simp only [integral_exp, exp_zero] at hl
-  have hb : (∫⁻ ω, ENNReal.ofReal (exp (f ω) - 1) ∂P) ≤ ENNReal.ofReal 1 := by
-    rw [hl]
-    calc
-      _ ≤ ∫⁻ t in Set.Ioi (0 : ℝ), ENNReal.ofReal (8 * exp (-8 * t)) := by
-        refine setLIntegral_mono' measurableSet_Ioi fun t ht => ?_
-        have ht' : 0 ≤ t := le_of_lt ht
-        have hp : P.real {ω | t < f ω} ≤ 8 * exp (-9 * t) := by
-          have hs := h (√t) (sqrt_nonneg _)
-          rw [sq_sqrt ht'] at hs
-          refine (measureReal_mono ?_).trans hs
-          intro ω hω
-          change L * √t < |X ω|
-          rw [← lt_div_iff₀' hL, ← abs_of_pos hL, ← abs_div, sqrt_lt ht' (abs_nonneg _),
-            sq_abs]
-          exact hω
-        rw [← ofReal_measureReal (μ := P), ← ENNReal.ofReal_mul measureReal_nonneg]
-        apply ENNReal.ofReal_le_ofReal
-        refine (mul_le_mul_of_nonneg_right hp (exp_pos t).le).trans ?_
-        rw [mul_assoc, ← exp_add]
-        exact le_of_eq (by ring_nf)
-      _ = _ := by
-        have hi := (integrableOn_exp_mul_Ioi (by norm_num : (-8 : ℝ) < 0) 0).const_mul (8 : ℝ)
-        rw [← ofReal_integral_eq_lintegral_ofReal hi (.of_forall fun _ => by positivity),
-          integral_const_mul, integral_exp_mul_Ioi (by norm_num : (-8 : ℝ) < 0)]
-        norm_num
-  have hp : ∀ᵐ ω ∂P, 0 ≤ exp (f ω) - 1 :=
-    hn.mono fun ω hω => sub_nonneg.mpr (one_le_exp_iff.mpr hω)
-  have hi : Integrable (fun ω => exp (f ω) - 1) P :=
-    ⟨by fun_prop, (hasFiniteIntegral_iff_ofReal hp).mpr (hb.trans_lt ENNReal.ofReal_lt_top)⟩
-  have he : Integrable (fun ω => exp (f ω)) P := by
-    have hsum : Integrable (fun ω => exp (f ω) - 1 + 1) P :=
-      hi.add (integrable_const (1 : ℝ))
-    simpa only [sub_add_cancel] using hsum
-  refine ⟨hL.le, fun h0 => (hL.ne' h0).elim, fun _ => ⟨he, ?_⟩⟩
-  rw [← ofReal_integral_eq_lintegral_ofReal hi hp, ENNReal.ofReal_le_ofReal_iff zero_le_one,
-    integral_sub he (integrable_const _), integral_const, probReal_univ, one_smul] at hb
-  change ∫ ω, exp (f ω) ∂P ≤ 2
-  linarith
-
 /-! ### Restoring the two scales -/
 
 private lemma rescale_product {X Y : Ω → ℝ} {a b : ℝ}
@@ -381,7 +303,7 @@ private lemma truncated_product {X Y : Fin n → Ω → ℝ} {a b : ℝ}
     Finset.measurable_fun_sum _ (fun i _ ↦ ((hm i).mul (hm' i)).sub measurable_const)
   have hi : iIndepFun (fun i ω ↦ (A i ω, B i ω)) P :=
     hind.comp (fun _ z ↦ (z.1 / a, z.2 / b)) (by intro i; fun_prop)
-  apply psi2_of_tail (by positivity) (hmW.indicator hmG)
+  apply MatrixDeviation.psi2_of_tail (by positivity) (hmW.indicator hmG)
   intro t ht
   have ht' := truncated_tail hi hmA hmB (fun i ↦ (normalize (hx i)).1)
     (fun i ↦ (normalize (hy i)).1) hn ht
