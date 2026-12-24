@@ -112,7 +112,7 @@ jobs:
   part1:
     name: Compile group 1
     if: github.repository == 'somebounds/lean' && github.event.repository.private == false && github.run_attempt == 1
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 320
     env:
       STAGE: "1"
@@ -145,7 +145,7 @@ jobs:
     name: Compile group 2
     if: github.repository == 'somebounds/lean' && github.event.repository.private == false && github.run_attempt == 1
     needs: [part1]
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 320
     env:
       STAGE: "2"
@@ -184,7 +184,7 @@ jobs:
     name: Compile group 3
     if: github.repository == 'somebounds/lean' && github.event.repository.private == false && github.run_attempt == 1
     needs: [part1, part2]
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 320
     env:
       STAGE: "3"
@@ -224,7 +224,7 @@ jobs:
     name: Compile group 4
     if: github.repository == 'somebounds/lean' && github.event.repository.private == false && github.run_attempt == 1
     needs: [part1, part2, part3]
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 320
     env:
       STAGE: "4"
@@ -265,7 +265,7 @@ jobs:
     name: Compile group 5
     if: github.repository == 'somebounds/lean' && github.event.repository.private == false && github.run_attempt == 1
     needs: [part1, part2, part3, part4]
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 320
     env:
       STAGE: "5"
@@ -307,7 +307,7 @@ jobs:
     name: Full release checks and restore
     if: github.repository == 'somebounds/lean' && github.event.repository.private == false && github.run_attempt == 1
     needs: [part1, part2, part3, part4, part5]
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 320
     env:
       STAGE: "6"
@@ -339,7 +339,7 @@ jobs:
         run: python3 -IBu -c "$RELEASE_DRIVER"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: SomeBounds-macos-15
+          name: SomeBounds-macos-26
           path: ${{ runner.temp }}/verified/
           retention-days: 1
           compression-level: 0
