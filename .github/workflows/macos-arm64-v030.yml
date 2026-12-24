@@ -1,0 +1,346 @@
+name: Verify v0.3.0 on macOS arm64
+"on":
+  push:
+    branches: [verify-v0.3.0-macos-arm64]
+permissions:
+  contents: read
+concurrency:
+  group: somebounds-v030-mac
+  cancel-in-progress: false
+env:
+  LEAN_NUM_THREADS: "1"
+  GIT_TERMINAL_PROMPT: "0"
+  GIT_ALLOW_PROTOCOL: https
+  MATHLIB_NO_CACHE_ON_UPDATE: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+  RELEASE_DRIVER: |
+    """Split a single clean release build at closed sets of module dependencies."""
+    import json, os, platform, re, sys
+    from pathlib import Path
+
+    root = Path.cwd().resolve()
+    sys.path.insert(0, str(root / "release"))
+    import bundle
+    import check
+    from bundle import require
+
+    pin = "164ce14d900d4531d31198376b32319188396c91"
+    require((platform.system(), platform.machine()) == ("Darwin", "arm64"), "runner")
+    plan = json.loads((root / "release/expected.json").read_text())
+    groups = plan["modules"]
+    all_names = {m for mods in groups.values() for m in mods}
+    order = []
+    seen = set()
+
+    def visit(m):
+        if m in seen:
+            return
+        if m == "SomeBounds" or m.startswith("SomeBounds."):
+            path = root / (m.replace(".", "/") + ".lean")
+            for dep in re.findall(r"^(?:(?:public|private|meta) )*import +([.\w]+)", path.read_text(), re.M):
+                if dep in all_names:
+                    visit(dep)
+        seen.add(m)
+        order.append(m)
+
+    for package, names in groups.items():
+        if package != "SomeBounds":
+            for name in names:
+                visit(name)
+    for name in groups["SomeBounds"]:
+        if name.startswith("SomeBounds.Decoupling."):
+            visit(name)
+    for name in groups["SomeBounds"]:
+        visit(name)
+    require(len(order) == len(all_names) == 700, "module count")
+    limits = (0, 193, 345, 440, 520, 610, 700)
+    stage = int(os.environ["STAGE"])
+    require(1 <= stage < len(limits), "stage")
+    final = stage == len(limits)-1
+    print("Stage", stage, "of", len(limits)-1, "through", limits[stage], "of", len(order))
+
+    def chunk(k):
+        own = set(order[limits[k-1]:limits[k]])
+        return {p: [m for m in names if m in own] for p, names in groups.items()}
+
+    work = Path(os.environ["RUNNER_TEMP"])
+    dest, prior = work/"verified", work/"parts"
+    dest.mkdir()
+    run = check.run
+    restored = False
+
+    def with_parts(consumer, *args, **kwargs):
+        global restored
+        run(consumer, *args, **kwargs)
+        if args != ("lake", "exe", "cache", "get"):
+            return
+        require(not restored, "duplicate restore")
+        restored = True
+        packages = {p: consumer/".lake/packages"/p for p in groups}
+        used = 0
+        for k in range(1, stage):
+            path = prior / f"part-{k}.tar.gz"
+            used += path.stat().st_size
+            info = bundle.identity(pin, plan["refs"], chunk(k))
+            count = bundle.unpack(path, os.environ[f"SHA_{k}"], packages, info, packages)
+            print("Restored", k, count, "files")
+        require(used <= 164_000_000, "intermediate size")
+        if stage > 1:
+            run(consumer, "lake", "build", "--no-build", *["+"+m for m in order[:limits[stage-1]]])
+        if final:
+            return
+        modules = chunk(stage)
+        run(consumer, "lake", "build", *["+"+m for m in order[limits[stage-1]:limits[stage]]])
+        path = dest / f"part-{stage}.tar.gz"
+        info = bundle.identity(pin, plan["refs"], modules)
+        sha = bundle.create(path, packages, info)
+        count = bundle.unpack(path, sha, packages, info)
+        require(used + path.stat().st_size <= 164_000_000, "intermediate size")
+        print("Verified piece", stage, count, sha)
+        with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
+            print("sha="+sha, file=stream)
+        raise SystemExit(0)
+
+    # The pinned verifier sets up an empty consumer and checks all 14 Git revisions.
+    # Insert the verified inputs immediately after its own Mathlib download. The last
+    # job continues through every original build, audit, archive and installation test.
+    check.run = with_parts
+    check.verify(root, dest, pin)
+    require(final and restored, "unexpected completion")
+    require(sum(p.stat().st_size for p in dest.iterdir()) <= 164_000_000, "archive size")
+jobs:
+  part1:
+    name: Compile group 1
+    if: github.repository == 'somebounds/lean' && github.event.repository.private == false && github.run_attempt == 1
+    runs-on: macos-15
+    timeout-minutes: 320
+    env:
+      STAGE: "1"
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 164ce14d900d4531d31198376b32319188396c91
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+      - name: Verify the pinned consumer
+        id: check
+        run: python3 -IBu -c "$RELEASE_DRIVER"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mac-arm64-piece-1
+          path: ${{ runner.temp }}/verified/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+  part2:
+    name: Compile group 2
+    if: github.repository == 'somebounds/lean' && github.event.repository.private == false && github.run_attempt == 1
+    needs: [part1]
+    runs-on: macos-15
+    timeout-minutes: 320
+    env:
+      STAGE: "2"
+      SHA_1: ${{ needs.part1.outputs.sha }}
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 164ce14d900d4531d31198376b32319188396c91
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          pattern: mac-arm64-piece-*
+          path: ${{ runner.temp }}/parts
+          merge-multiple: true
+      - name: Verify the pinned consumer
+        id: check
+        run: python3 -IBu -c "$RELEASE_DRIVER"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mac-arm64-piece-2
+          path: ${{ runner.temp }}/verified/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+  part3:
+    name: Compile group 3
+    if: github.repository == 'somebounds/lean' && github.event.repository.private == false && github.run_attempt == 1
+    needs: [part1, part2]
+    runs-on: macos-15
+    timeout-minutes: 320
+    env:
+      STAGE: "3"
+      SHA_1: ${{ needs.part1.outputs.sha }}
+      SHA_2: ${{ needs.part2.outputs.sha }}
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 164ce14d900d4531d31198376b32319188396c91
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          pattern: mac-arm64-piece-*
+          path: ${{ runner.temp }}/parts
+          merge-multiple: true
+      - name: Verify the pinned consumer
+        id: check
+        run: python3 -IBu -c "$RELEASE_DRIVER"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mac-arm64-piece-3
+          path: ${{ runner.temp }}/verified/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+  part4:
+    name: Compile group 4
+    if: github.repository == 'somebounds/lean' && github.event.repository.private == false && github.run_attempt == 1
+    needs: [part1, part2, part3]
+    runs-on: macos-15
+    timeout-minutes: 320
+    env:
+      STAGE: "4"
+      SHA_1: ${{ needs.part1.outputs.sha }}
+      SHA_2: ${{ needs.part2.outputs.sha }}
+      SHA_3: ${{ needs.part3.outputs.sha }}
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 164ce14d900d4531d31198376b32319188396c91
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          pattern: mac-arm64-piece-*
+          path: ${{ runner.temp }}/parts
+          merge-multiple: true
+      - name: Verify the pinned consumer
+        id: check
+        run: python3 -IBu -c "$RELEASE_DRIVER"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mac-arm64-piece-4
+          path: ${{ runner.temp }}/verified/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+  part5:
+    name: Compile group 5
+    if: github.repository == 'somebounds/lean' && github.event.repository.private == false && github.run_attempt == 1
+    needs: [part1, part2, part3, part4]
+    runs-on: macos-15
+    timeout-minutes: 320
+    env:
+      STAGE: "5"
+      SHA_1: ${{ needs.part1.outputs.sha }}
+      SHA_2: ${{ needs.part2.outputs.sha }}
+      SHA_3: ${{ needs.part3.outputs.sha }}
+      SHA_4: ${{ needs.part4.outputs.sha }}
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 164ce14d900d4531d31198376b32319188396c91
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          pattern: mac-arm64-piece-*
+          path: ${{ runner.temp }}/parts
+          merge-multiple: true
+      - name: Verify the pinned consumer
+        id: check
+        run: python3 -IBu -c "$RELEASE_DRIVER"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mac-arm64-piece-5
+          path: ${{ runner.temp }}/verified/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+  part6:
+    name: Full release checks and restore
+    if: github.repository == 'somebounds/lean' && github.event.repository.private == false && github.run_attempt == 1
+    needs: [part1, part2, part3, part4, part5]
+    runs-on: macos-15
+    timeout-minutes: 320
+    env:
+      STAGE: "6"
+      SHA_1: ${{ needs.part1.outputs.sha }}
+      SHA_2: ${{ needs.part2.outputs.sha }}
+      SHA_3: ${{ needs.part3.outputs.sha }}
+      SHA_4: ${{ needs.part4.outputs.sha }}
+      SHA_5: ${{ needs.part5.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 164ce14d900d4531d31198376b32319188396c91
+          persist-credentials: false
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          pattern: mac-arm64-piece-*
+          path: ${{ runner.temp }}/parts
+          merge-multiple: true
+      - name: Verify the pinned consumer
+        id: check
+        run: python3 -IBu -c "$RELEASE_DRIVER"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: SomeBounds-macos-15
+          path: ${{ runner.temp }}/verified/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
